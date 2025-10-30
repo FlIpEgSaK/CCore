@@ -1,5 +1,5 @@
 NAME = libft.a
-CC = cc
+CC = gcc
 CFLAGS = -Wall -Wextra -Werror
 SRCS = $(wildcard *.c)
 #tirar wildcards por nomes de todas as f.c
@@ -8,7 +8,7 @@ BONUS_SRCS = $(wildcard ft_lst*.c)
 OBJS = $(SRCS:.c=.o)
 BONUS_OBJS = $(BONUS_SRCS:.c=.o)
 
-all: $(NAME) $(CC) $(CFLAGS) $(OBJS)
+all: $(NAME)
 
 $(NAME): $(OBJS)
 	ar rcs $(NAME) $(OBJS)
