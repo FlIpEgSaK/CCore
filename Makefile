@@ -8,13 +8,13 @@ BONUS_SRCS = $(wildcard ft_lst*.c)
 OBJS = $(SRCS:.c=.o)
 BONUS_OBJS = $(BONUS_SRCS:.c=.o)
 
-all: $(NAME)
+all: $(NAME) $(CC) $(CFLAGS) $(OBJS)
 
 $(NAME): $(OBJS)
 	ar rcs $(NAME) $(OBJS)
 
 %.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@ 
 
 clean:
 	rm -f $(OBJS) $(BONUS_OBJS)

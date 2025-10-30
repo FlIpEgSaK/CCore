@@ -10,10 +10,11 @@
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "libft.h"
 void	*ft_memcpy(void *dst, const void *src, size_t n)
 {
-	char		paste;
-	const char	copy;
+	char		*paste;
+	const char	*copy;
 	size_t		i;
 
 	if (dst == NULL && src == NULL)
