@@ -2,13 +2,16 @@
 
 char *strchr(const char *s, int c)
 {
+	unsigned char	uc;
+
+	uc = (unsigned char)c;
 	while (*s)
 	{
-		if (*s == (char)c)
+		if ((unsigned char)*s == uc)
 			return ((char *)s);
 		s++;
 	}
-	if ((char)c == '\0')
+	if (uc == '\0')
 		return ((char *)s);
-	return (0);
+	return (NULL);
 }
