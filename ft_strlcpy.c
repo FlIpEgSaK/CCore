@@ -29,31 +29,3 @@ size_t  ft_strlcpy(char *dst, const char *src, size_t dstsize)
 	}
 	return (src_len);
 }
-
-int	main(void)
-{
-	char dst[20];
-	size_t len;
-
-    // Test 1: src shorter than dstsize
-    ft_memset(dst, 'X', sizeof(dst));  // Fill with 'X' to check no overflow
-    len = ft_strlcpy(dst, "hello", 10);
-    printf("Test 1: dst='%s', returned len=%zu (expected 'hello', 5)\n", dst, len);
-
-    // Test 2: src exactly dstsize - 1
-    ft_memset(dst, 'X', sizeof(dst));
-    len = ft_strlcpy(dst, "hello", 5);
-    printf("Test 2: dst='%s', returned len=%zu (expected 'hell', 5)\n", dst, len);
-
-    // Test 3: dstsize = 0
-    ft_memset(dst, 'X', sizeof(dst));
-    len = ft_strlcpy(dst, "hello", 0);
-    printf("Test 3: dst='%s', returned len=%zu (expected 'XXXXXXXXXXXXXXX...', 5)\n", dst, len);
-
-    // Test 4: empty src
-    ft_memset(dst, 'X', sizeof(dst));
-    len = ft_strlcpy(dst, "", 10);
-    printf("Test 4: dst='%s', returned len=%zu (expected '', 0)\n", dst, len);
-
-    return 0;
-}
