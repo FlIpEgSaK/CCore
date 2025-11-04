@@ -6,7 +6,7 @@
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/24 15:17:58 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/10/24 15:39:45 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/04 11:15:44 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 # include <stdlib.h>
 # include <unistd.h>
 # include <stddef.h>
+# include <stdint.h>
 
 //libc functions
 int		ft_isalpha(int c);

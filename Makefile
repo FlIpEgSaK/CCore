@@ -1,6 +1,6 @@
 NAME = libft.a
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror
+	CFLAGS = -Wall -Wextra -Werror
 SRCS = $(wildcard *.c)
 #tirar wildcards por nomes de todas as f.c
 BONUS_SRCS = $(wildcard ft_lst*.c)
