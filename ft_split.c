@@ -14,3 +14,18 @@ char	**ft_split(char const *s, char c)
 {
 	size_t
 }
+
+int	word_count()
+{
+
+}
+
+void	ft_free()
+{
+
+}
+
+char	*fill_word()
+{
+
+}
