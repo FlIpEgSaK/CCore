@@ -16,7 +16,7 @@
 # include <unistd.h>
 # include <stddef.h>
 # include <stdint.h>
-
+# include <limits.h>
 //libc functions
 int		ft_isalpha(int c);
 int		ft_isdigit(int c);
