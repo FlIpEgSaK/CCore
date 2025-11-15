@@ -15,7 +15,7 @@
 static char	*word_set(const char *start, size_t len);
 static size_t	word_count(const char *s, char c);
 static void	ft_free(char **arr);
-static char **fill_words(char **arr, const char *s, char c, size_t w);
+static char	**fill_words(char **arr, const char *s, char c, size_t w);
 
 char	**ft_split(char const *s, char c)
 {
@@ -33,10 +33,10 @@ char	**ft_split(char const *s, char c)
 
 static char	**fill_words(char **arr, const char *s, char c, size_t w)
 {
-	size_t	i;
+	size_t		i;
 	const char	*p;
 	const char	*start;
-	size_t	len;
+	size_t		len;
 
 	i = 0;
 	p = s;
@@ -49,9 +49,9 @@ static char	**fill_words(char **arr, const char *s, char c, size_t w)
 		start = p;
 		len = 0;
 		while (*p && *p != c)
-			p+= (len++ * 0 + 1);
+			p += (len++, 1);
 		arr[i++] = word_set(start, len);
-		if (!arr[i-1])
+		if (!arr[i - 1])
 			return (ft_free(arr), NULL);
 	}
 	arr[i] = NULL;
@@ -60,8 +60,8 @@ static char	**fill_words(char **arr, const char *s, char c, size_t w)
 
 static size_t	word_count(const char *s, char c)
 {
-	size_t	count;
-	int	wording;
+	size_t		count;
+	int		wording;
 
 	if (!s)
 		return (0);
@@ -96,7 +96,7 @@ static void	ft_free(char **arr)
 	free(arr);
 }
 
-static char *word_set(const char *start, size_t len)
+static char	*word_set(const char *start, size_t len)
 {
 	char	*y;
 	size_t	i;
