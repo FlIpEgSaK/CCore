@@ -12,10 +12,10 @@
 
 #include "libft.h"
 
-static char	*word_set(const char *start, size_t len);
-static size_t	word_count(const char *s, char c);
-static void	ft_free(char **arr);
-static char	**fill_words(char **arr, const char *s, char c, size_t w);
+static char			*word_set(const char *start, size_t len);
+static size_t		word_count(const char *s, char c);
+static void			ft_free(char **arr);
+static char			**fill_words(char **arr, const char *s, char c, size_t w);
 
 char	**ft_split(char const *s, char c)
 {
@@ -61,7 +61,7 @@ static char	**fill_words(char **arr, const char *s, char c, size_t w)
 static size_t	word_count(const char *s, char c)
 {
 	size_t		count;
-	int		wording;
+	int			wording;
 
 	if (!s)
 		return (0);
