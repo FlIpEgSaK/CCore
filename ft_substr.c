@@ -1,9 +1,21 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft_substr.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/11/17 12:02:46 by fida-sil          #+#    #+#             */
+/*   Updated: 2025/11/17 12:22:05 by fida-sil         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "libft.h"
 
-static char *put_needle(const char *s, size_t start, size_t len)
+static char	*put_needle(const char *s, size_t start, size_t len)
 {
-	char *p;
-	size_t i;
+	char	*p;
+	size_t	i;
 
 	p = malloc(len + 1);
 	if (!p)
@@ -17,11 +29,12 @@ static char *put_needle(const char *s, size_t start, size_t len)
 	p[i] = '\0';
 	return (p);
 }
-char *ft_substr(const char *s, unsigned int start, size_t len)
+
+char	*ft_substr(const char *s, unsigned int start, size_t len)
 {
 	size_t	i;
 	size_t	j;
-	
+
 	if (!s)
 		return (NULL);
 	i = ft_strlen(s);

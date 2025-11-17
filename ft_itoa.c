@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_itoa.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 14:16:05 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/11/06 12:43:15 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/17 12:14:34 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,11 +16,11 @@ static int	count_digits(long long n);
 static char	*handle_zero(void);
 static void	fill_number(char *res, long long nbr, int i);
 
-char *ft_itoa(int n)
+char	*ft_itoa(int n)
 {
-	int	neg;
-	int	digits;
-	char	*res;
+	int			neg;
+	int			digits;
+	char		*res;
 	long long	nbr;
 
 	if (n == 0)
@@ -31,7 +31,7 @@ char *ft_itoa(int n)
 		nbr = -nbr;
 	digits = count_digits(nbr);
 	res = (char *)malloc(digits + neg + 1);
-	if(!res)
+	if (!res)
 		return (NULL);
 	res[digits + neg] = '\0';
 	fill_number(res, nbr, digits + neg - 1);

@@ -6,11 +6,12 @@
 /*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/28 10:11:34 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/10/28 10:12:22 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/17 12:32:23 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
+
 void	*ft_memcpy(void *dst, const void *src, size_t n)
 {
 	char		*paste;

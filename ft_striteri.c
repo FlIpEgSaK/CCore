@@ -6,7 +6,7 @@
 /*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 12:51:48 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/11/06 12:52:48 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/17 12:08:33 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@ void	ft_striteri(char *s, void (*f)(unsigned int, char*))
 
 	i = 0;
 	if (!f || !s)
-		return;
+		return ;
 	while (s[i])
 	{
 		(*f)(i, &s[i]);

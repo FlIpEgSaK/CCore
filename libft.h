@@ -6,7 +6,7 @@
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/24 15:17:58 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/11/04 11:15:44 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/17 14:48:39 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 # include <stddef.h>
 # include <stdint.h>
 # include <limits.h>
+# include <stdio.h>
 //libc functions
 int		ft_isalpha(int c);
 int		ft_isdigit(int c);

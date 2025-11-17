@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_strmapi.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 12:45:59 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/11/06 12:50:20 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/17 17:41:53 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,8 +15,10 @@
 char	*ft_strmapi(char const *s, char (*f)(unsigned int, char))
 {
 	unsigned int	i;
-	char	*res;
+	char			*res;
 
+	if (!s || !f)
+		return (NULL);
 	i = 0;
 	res = malloc((ft_strlen(s) + 1) * sizeof(char));
 	if (!res)

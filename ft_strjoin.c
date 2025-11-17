@@ -6,13 +6,13 @@
 /*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 10:25:49 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/11/04 11:16:19 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/17 12:18:36 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-static char *aljoiner(const char *s1, const char *s2, size_t len1, size_t len2)
+static char	*aljoiner(const char *s1, const char *s2, size_t len1, size_t len2)
 {
 	char	*jnd;
 	size_t	i;
@@ -35,7 +35,8 @@ static char *aljoiner(const char *s1, const char *s2, size_t len1, size_t len2)
 	jnd[len1 + len2] = '\0';
 	return (jnd);
 }
-char *ft_strjoin(char const *s1, char const *s2)
+
+char	*ft_strjoin(char const *s1, char const *s2)
 {
 	size_t	len1;
 	size_t	len2;
