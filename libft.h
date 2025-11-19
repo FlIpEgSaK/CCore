@@ -6,12 +6,13 @@
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/24 15:17:58 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/11/17 14:48:39 by fida-sil         ###   ########.fr       */
+/*   Updated: 2025/11/19 17:24:18 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef LIBFT_H
 # define LIBFT_H
+
 # include <stdlib.h>
 # include <unistd.h>
 # include <stddef.h>
