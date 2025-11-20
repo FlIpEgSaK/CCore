@@ -32,3 +32,15 @@ void	*ft_calloc(size_t count, size_t size)
 	}
 	return (tmp);
 }
+
+/*
+int main(void)
+{
+	int	*arr = ft_calloc(4, sizeof(int));
+	if (!arr)
+	return (1);
+	printf("%d\n", arr[2]);
+	free(arr);
+	return (0);
+}
+*/

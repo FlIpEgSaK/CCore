@@ -36,3 +36,12 @@ int	ft_atoi(const char *str)
 	}
 	return (sign * result);
 }
+
+/*
+int	main(void)
+{
+	const char	*s1 = "-42ola";
+	printf("%d\n", ft_atoi(s1));
+	return (0);
+}
+*/
