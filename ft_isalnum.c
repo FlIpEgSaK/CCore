@@ -21,3 +21,18 @@ int	ft_isalnum(int c)
 	else
 		return (0);
 }
+
+/*
+int	main(void)
+{
+	char	s = 'o';
+	char	p = '*';
+	int	i = '5';
+
+	printf("%d\n", ft_isalnum((unsigned char)s));
+	printf("%d\n", ft_isalnum((unsigned char)p));
+	printf("%d\n", ft_isalnum((unsigned int)i));
+
+	return (0);
+}
+*/
