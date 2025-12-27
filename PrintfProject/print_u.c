@@ -21,7 +21,7 @@ void	put_u(unsigned int nbr)
 
 	if (nbr > 9)
 		put_u(nbr / 10);
-	write(STDOUT_FILENO, &digits[nbr % 10], 1);
+	write(STDOUT_FILENO, &digi[nbr % 10], 1);
 }
 
 int	print_u(unsigned int nbr)

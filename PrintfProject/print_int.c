@@ -10,14 +10,14 @@ static size_t	i_digits(int n)
 	while (n != 0)
 	{
 		n /= 10;
-	       digits++;	
+		digits++;
 	}
 	return (digits);
 }
 
 static void	put_i(int n)
 {
-	static char digits[] = "0123456789";
+	static char	digits[] = "0123456789";
 
 	if (n > 9 || n < -9)
 		put_i(n / 10);
@@ -27,7 +27,7 @@ static void	put_i(int n)
 		write(STDOUT_FILENO, &digits[(n % 10) * -1], 1);
 }
 
-int	print_i(int n)
+int	print_int(int n)
 {
 	int	len;
 

@@ -2,8 +2,8 @@
 
 int	print_str(char const *str)
 {
-	if (str == NULL)
-		return (write(1, "null", 4));
+	if (!str)
+		return (write(STDOUT_FILENO, "(null)", 6));
 	else
 		return (write(1, str, ft_strlen(str)));
 }

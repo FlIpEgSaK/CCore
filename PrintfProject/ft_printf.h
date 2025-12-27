@@ -1,13 +1,13 @@
 #ifndef FT_PRINTF_H
 # define FT_PRINTF_H
 
-# include "../LibftProject/Libft/libft.h"
+# include "libft.h"
 # include <stdbool.h>
 # include <stdarg.h>
 # include <limits.h>
 # include <stdio.h>
 
-int	ft_printf(const char *, ...);
+int	ft_printf(const char *fmt, ...);
 int	print_ptr(void	*ptr_add);
 int	print_str(char const *str);
 int	print_u(unsigned int nbr);

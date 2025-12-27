@@ -1,5 +1,5 @@
-NAME = ft_printf.a
-LIBFT_DIR = ../LibftProject/Libft
+NAME = libftprintf.a
+LIBFT_DIR = ./Libft
 LIBFT = $(LIBFT_DIR)/libft.a
 CC = cc
 	CFLAGS = -Wall -Wextra -Werror
@@ -24,5 +24,3 @@ fclean: clean
 re: fclean all
 
 .PHONY: all clean fclean re
-
-.SILENT::

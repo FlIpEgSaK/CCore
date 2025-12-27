@@ -23,9 +23,9 @@ static void	put_h(unsigned int nbr, bool upper_case)
 	if (nbr >= 16)
 		put_h(nbr / 16, upper_case);
 	if (upper_case == true)
-		write(STDOUT_FILENO, &upper[nbr%16], 1);
+		write(STDOUT_FILENO, &upper[nbr % 16], 1);
 	else
-		write(STDOUT_FILENO, &lower[nbr%16], 1);
+		write(STDOUT_FILENO, &lower[nbr % 16], 1);
 }
 
 int	print_h(unsigned int nbr, bool upper_case)

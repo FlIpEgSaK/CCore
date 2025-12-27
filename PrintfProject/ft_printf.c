@@ -1,8 +1,9 @@
 #include "ft_printf.h"
+#include "libft.h"
 
 static int	do_conversion(char sp_ltr, va_list args)
 {
-	if (sp_ltr == "%")
+	if (sp_ltr == '%')
 		return (write(1, "%", 1));
 	else if (sp_ltr == 'c')
 	{
@@ -14,9 +15,9 @@ static int	do_conversion(char sp_ltr, va_list args)
 	else if (sp_ltr == 'p')
 		return (print_ptr(va_arg(args, void *)));
 	else if (sp_ltr == 'd' || sp_ltr == 'i')
-	       return (print_int(va_arg(args, int)));
+		return (print_int(va_arg(args, int)));
 	else if (sp_ltr == 'u')
-		return (print_u(va_arg(args, unsigned int *)));
+		return (print_u(va_arg(args, unsigned int)));
 	else if (sp_ltr == 'x')
 		return (print_h(va_arg(args, ssize_t), false));
 	else if (sp_ltr == 'X')
@@ -26,12 +27,12 @@ static int	do_conversion(char sp_ltr, va_list args)
 
 int	ft_printf(const char *fmt, ...)
 {
-	int	i;
-	int	len;
+	int		i;
+	int		len;
 	va_list	args;
 
 	if (!fmt)
-		return (0);
+		return (-1);
 	i = 0;
 	len = 0;
 	va_start(args, fmt);
@@ -40,10 +41,12 @@ int	ft_printf(const char *fmt, ...)
 		if (fmt[i] == '%')
 		{
 			i++;
+			if (fmt[i] == '\0')
+				break ;
 			len += do_conversion(fmt[i], args);
 		}
 		else
-			len += write(1, &fmt, 1);
+			len += write(1, &fmt[i], 1);
 		i++;
 	}
 	va_end(args);
