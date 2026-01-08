@@ -27,7 +27,7 @@ This project is part of the 42 school curriculum.  The goal is to recreate the `
 Clone the repository: 
 ```bash
 git clone https://github.com/FlIpEgSaK/CCore.git
-cd CCore/PrintfProject
+you will get a folder with all the files, cd into that folder if necessary until you see all the files
 ```
 
 Compile the library:
@@ -46,7 +46,8 @@ Include the header in your C file:
 
 Compile your program with the library:
 ```bash
-cc -Wall -Wextra -Werror -I. your_file.c libftprintf.a -o your_program
+cc -Wall -Wextra -Werror -I. your_test_file.c libftprintf.a -o your_program <sub> name it as you wish NO_SPACES </sub>
+
 ```
 
 Example usage:
