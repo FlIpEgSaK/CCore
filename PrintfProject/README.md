@@ -46,8 +46,7 @@ Include the header in your C file:
 
 Compile your program with the library:
 ```bash
-cc -Wall -Wextra -Werror -I. your_test_file.c libftprintf.a -o your_program <sub> name it as you wish NO_SPACES </sub>
-
+cc -Wall -Wextra -Werror -I. your_test_file.c libftprintf.a -o your_program <sub>name it as you wish NO_SPACES</sub>
 ```
 
 Example usage:
