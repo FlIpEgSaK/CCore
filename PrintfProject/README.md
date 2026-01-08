@@ -101,7 +101,7 @@ This project requires the **Libft** library (42 project). The Makefile automatic
 
 `ft_printf` returns the total number of characters printed (excluding the null terminator), or `-1` on error (such as a NULL format string).
 
-## 🎓 Learning Outcomes
+## 🎓 What you'll learn doing this project
 
 - Understanding variadic functions in C
 - Working with format specifiers and string parsing
