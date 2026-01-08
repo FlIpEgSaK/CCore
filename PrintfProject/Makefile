@@ -1,5 +1,5 @@
 NAME = libftprintf.a
-LIBFT_DIR = ./Libft
+LIBFT_DIR = ../Libft
 LIBFT = $(LIBFT_DIR)/libft.a
 CC = cc
 	CFLAGS = -Wall -Wextra -Werror
