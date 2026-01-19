@@ -6,12 +6,11 @@
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/08 11:36:08 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/08 15:37:07 by fida-sil         ###   ########.fr       */
+/*   Updated: 2026/01/19 16:25:36 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ft_printf.h"
-#include "libft.h"
+#include "include/ft_printf.h"
 
 static int	do_conversion(char sp_ltr, va_list args)
 {
@@ -31,9 +30,9 @@ static int	do_conversion(char sp_ltr, va_list args)
 	else if (sp_ltr == 'u')
 		return (print_u(va_arg(args, unsigned int)));
 	else if (sp_ltr == 'x')
-		return (print_h(va_arg(args, ssize_t), false));
+		return (print_h(va_arg(args, unsigned int), false));
 	else if (sp_ltr == 'X')
-		return (print_h(va_arg(args, ssize_t), true));
+		return (print_h(va_arg(args, unsigned int), true));
 	return (0);
 }
 
@@ -65,8 +64,8 @@ int	ft_printf(const char *fmt, ...)
 	return (len);
 }
 
-/*#include <limits.h>
-
+//#include <limits.h>
+/*
  int	main(void)
 {
 	// ft_printf
@@ -86,9 +85,10 @@ int	ft_printf(const char *fmt, ...)
 			255));
 	return (0);
 } 
+*/
+//-- Main function test
 
-//-- Main function test*/
-
+/*
 int main(void)
 {
 int a = 24;
@@ -117,4 +117,4 @@ printf("count: %d\n", printf("pointer: %p, %p\n", &a, ("null")));
 ft_printf("count: %d\n", ft_printf("%%\n"));
 printf("count: %d\n", printf("%%\n"));
 }
-
+*/

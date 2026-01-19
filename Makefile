@@ -1,10 +1,10 @@
 NAME = libftprintf.a
-LIBFT_DIR = ../Libft
-LIBFT = $(LIBFT_DIR)/libft.a
+LIBFT_DIR = include/Libft
+LIBFT = include/Libft/libft.a
 CC = cc
 	CFLAGS = -Wall -Wextra -Werror
 SRCS = ft_printf.c print_h.c print_ptr.c print_str.c print_u.c print_int.c
-INCLUDE = -I. -I$(LIBFT_DIR)
+
 OBJS = $(SRCS:.c=.o)
 
 all : $(NAME)

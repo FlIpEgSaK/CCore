@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   print_u.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/08 11:34:35 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/08 11:34:37 by fida-sil         ###   ########.fr       */
+/*   Updated: 2026/01/19 16:04:35 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ft_printf.h"
+#include "include/ft_printf.h"
 
 static	size_t	u_digits(unsigned int n)
 {
@@ -33,7 +33,7 @@ void	put_u(unsigned int nbr)
 
 	if (nbr > 9)
 		put_u(nbr / 10);
-	write(STDOUT_FILENO, &digi[nbr % 10], 1);
+	write(1, &digi[nbr % 10], 1);
 }
 
 int	print_u(unsigned int nbr)

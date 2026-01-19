@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   print_h.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/08 11:34:27 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/08 11:34:30 by fida-sil         ###   ########.fr       */
+/*   Updated: 2026/01/19 16:02:38 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ft_printf.h"
+#include "include/ft_printf.h"
 
 static size_t	h_digits(unsigned int n)
 {
@@ -35,9 +35,9 @@ static void	put_h(unsigned int nbr, bool upper_case)
 	if (nbr >= 16)
 		put_h(nbr / 16, upper_case);
 	if (upper_case == true)
-		write(STDOUT_FILENO, &upper[nbr % 16], 1);
+		write(1, &upper[nbr % 16], 1);
 	else
-		write(STDOUT_FILENO, &lower[nbr % 16], 1);
+		write(1, &lower[nbr % 16], 1);
 }
 
 int	print_h(unsigned int nbr, bool upper_case)

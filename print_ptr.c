@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   print_ptr.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/08 11:36:47 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/08 11:36:49 by fida-sil         ###   ########.fr       */
+/*   Updated: 2026/01/19 16:20:02 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ft_printf.h"
+#include "include/ft_printf.h"
 
 static size_t	p_digits(unsigned long long n)
 {
@@ -33,14 +33,14 @@ static void	put_p(unsigned long long add)
 
 	if (add >= 16)
 		put_p (add / 16);
-	write(STDOUT_FILENO, &digits[add % 16], 1);
+	write(1, &digits[add % 16], 1);
 }
 
 int	print_ptr(void *add)
 {
 	if (add == NULL)
-		return (write(STDOUT_FILENO, "(nil)", 5));
-	write(STDOUT_FILENO, "0x", 2);
+		return (write(1, "(nil)", 5));
+	write(1, "0x", 2);
 	put_p((unsigned long long)add);
 	return (p_digits((unsigned long long)add) + 2);
 }

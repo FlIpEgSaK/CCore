@@ -1,27 +1,21 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_striteri.c                                      :+:      :+:    :+:   */
+/*   print_str.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/06 12:51:48 by fida-sil          #+#    #+#             */
-/*   Updated: 2025/11/17 12:08:33 by fida-sil         ###   ########.fr       */
+/*   Created: 2026/01/08 11:34:53 by fida-sil          #+#    #+#             */
+/*   Updated: 2026/01/19 16:04:23 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "libft.h"
+#include "include/ft_printf.h"
 
-void	ft_striteri(char *s, void (*f)(unsigned int, char*))
+int	print_str(char *str)
 {
-	unsigned int	i;
-
-	i = 0;
-	if (!f || !s)
-		return ;
-	while (s[i])
-	{
-		(*f)(i, &s[i]);
-		++i;
-	}
+	if (!str)
+		return (write(1, "(null)", 6));
+	else
+		return (write(1, str, ft_strlen(str)));
 }
