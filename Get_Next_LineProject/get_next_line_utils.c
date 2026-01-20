@@ -12,109 +12,75 @@
 
 #include "get_next_line.h"
 
-char	*ft_strchr(const char *s, int c)
+size_t  gnl_strlen(const char *str)
 {
-	if (!s)
-		return (NULL);
-	while (*s)
-	{
-		if (*s == (char)c)
-			return ((char *)s);
-		s++;
-	}
-	if (c == '\0')
-		return ((char *)s);
-	return (NULL);
+        size_t  i;
+
+        if (!str)
+                return (0);
+        i = 0;
+        while (str[i])
+                if (str[i++] == '\n')
+                        break ;
+        return (i);
 }
 
-size_t	ft_strlen(const char *s)
+char    *gnl_strjoin(char *s1, char *s2)
 {
-	size_t	len;
+        char    *str;
+        size_t  l1;
+        size_t  l2;
 
-	len = 0;
-	while (s[len])
-		len++;
-	return (len);
+        l1 = gnl_strlen(s1);
+        l2 = gnl_strlen(s2);
+        str = malloc(l1 + l2 + 1);
+        if (!str)
+        {
+                free(s1);
+                return (NULL);
+        }
+        gnl_memcpy(str, s1, l1);
+        gnl_memcpy(str + l1, s2, l2);
+        str[l1 + l2] = '\0';
+        free(s1);
+        return (str);
 }
 
-char	*ft_strdup(const char *s1)
+void    *gnl_memcpy(void *dst, void *src, size_t len)
 {
-	char	*copy;
-	size_t	len;
-	size_t	i;
+        char    *tmp_dst;
+        char    *tmp_src;
+        size_t  i;
 
-	len = ft_strlen(s1);
-	copy = (char *)malloc(sizeof(char) * (len + 1));
-	if (!copy)
-		return (NULL);
-	i = 0;
-	while (s1[i])
-	{
-		copy[i] = s1[i];
-		i++;
-	}
-	copy[i] = '\0';
-	return (copy);
+        if (!dst || !src)
+                return (NULL);
+        tmp_dst = (char *)dst;
+        tmp_src = (char *)src;
+        i = 0;
+        while (i < len)
+        {
+                tmp_dst[i] = tmp_src[i];
+                i++;
+        }
+        return (tmp_dst);
 }
 
-char	*ft_strjoin(char const *s1, char const *s2)
+int     clear_n_check(char *buffer)
 {
-	char	*joined;
-	size_t	len1;
-	size_t	len2;
+        int     i;
+        int     j;
+        int     newline;
 
-	if (!s1 || !s2)
-		return (NULL);
-	len1 = ft_strlen(s1);
-	len2 = ft_strlen(s2);
-	joined = (char *)calloc(len1 + len2 + 1, sizeof(char));
-	if (!joined)
-		return (NULL);
-	ft_memcpy(joined, s1, len1);
-	ft_memcpy(joined + len1, s2, len2);
-	joined[len1 + len2] = '\0';
-	return (joined);
-}
-
-void	*ft_memcpy(void *dst, const void *src, size_t n)
-{
-	char	*paste;
-	const char	*copy;
-	size_t	i;
-
-	paste = (char *)dst;
-	copy = (const char *)src;
-	i = 0;
-	while (i < n)
-	{
-		paste[i] = copy[i];
-		i++;
-	}
-	return (dst);
-}
-
-char	*ft_substr(char const *s, unsigned int start, size_t len)
-{
-	char	*substr;
-	size_t	s_len;
-	size_t	i;
-
-	if (!s)
-		return (NULL);
-	s_len = ft_strlen(s);
-	if (start >= s_len)
-		return (ft_strdup(""));
-	if (len > s_len - start)
-		len = s_len - start;
-	substr = (char *)calloc(len + 1, sizeof(char));
-	if (!substr)
-		return (NULL);
-	i = 0;
-	while (i < len)
-	{
-		substr[i] = s[start + i];
-		i++;
-	}
-	substr[i] = '\0';
-	return (substr);
+        newline = 0;
+        i = 0;
+        j = 0;
+        while (buffer[i])
+        {
+                if (newline == 1)
+                        buffer[j++] = buffer[i];
+                if (buffer[i] == '\n')
+                        newline = 1;
+                buffer[i++] = 0;
+        }
+        return (newline);
 }
