@@ -24,12 +24,10 @@
 #  define OPEN_MAX 1024
 # endif
 
-char	*get_next_line(int fd);
-char	*ft_strchr(const char *s, int c);
-char	*ft_strjoin(char const *s1, char const *s2);
-size_t	ft_strlen(const char *s);
-char	*ft_strdup(const char *s1);
-char	*ft_substr(char const *s, unsigned int start, size_t len);
-void	*ft_memcpy(void *dst, const void *src, size_t n);
+char    *get_next_line(int fd);
+size_t  gnl_strlen(const char *str);
+char    *gnl_strjoin(char *s1, char *s2);
+void    *gnl_memcpy(void *dst, void *src, size_t len);
+int             clear_n_check(char *buffer);
 
 #endif
