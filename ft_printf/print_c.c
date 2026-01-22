@@ -1,21 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   print_str.c                                        :+:      :+:    :+:   */
+/*   print_c.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
+/*   By: fida-sil <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/08 11:34:53 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/19 16:04:23 by fida-sil         ###   ########.fr       */
+/*   Created: 2026/01/22 11:55:50 by fida-sil          #+#    #+#             */
+/*   Updated: 2026/01/22 12:29:45 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "include/ft_printf.h"
+#include "ft_printf.h"
 
-int	print_str(char *str)
+int	print_c(char c)
 {
-	if (!str)
-		return (write(1, "(null)", 6));
-	else
-		return (write(1, str, ft_strlen(str)));
+	return (write(1, &c, 1));
 }

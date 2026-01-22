@@ -1,43 +1,31 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   print_u.c                                          :+:      :+:    :+:   */
+/*   print_str.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/08 11:34:35 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/19 16:04:35 by fida-sil         ###   ########.fr       */
+/*   Created: 2026/01/08 11:34:53 by fida-sil          #+#    #+#             */
+/*   Updated: 2026/01/22 13:04:11 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "include/ft_printf.h"
+#include "ft_printf.h"
 
-static	size_t	u_digits(unsigned int n)
+static size_t	ft_strlen(const char *s)
 {
-	size_t	digits;
+	size_t	i;
 
-	digits = 0;
-	if (n == 0)
-		return (1);
-	while (n != 0)
-	{
-		n /= 10;
-		digits++;
-	}
-	return (digits);
+	i = 0;
+	while (s[i])
+		i++;
+	return (i);
 }
 
-void	put_u(unsigned int nbr)
+int	print_str(char *str)
 {
-	static char	digi[] = "0123456789";
-
-	if (nbr > 9)
-		put_u(nbr / 10);
-	write(1, &digi[nbr % 10], 1);
-}
-
-int	print_u(unsigned int nbr)
-{
-	put_u(nbr);
-	return (u_digits(nbr));
+	if (!str)
+		return (write(1, "(null)", 6));
+	else
+		return (write(1, str, ft_strlen(str)));
 }

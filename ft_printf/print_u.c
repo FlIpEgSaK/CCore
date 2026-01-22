@@ -1,18 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   print_h.c                                          :+:      :+:    :+:   */
+/*   print_u.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/08 11:34:27 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/19 16:02:38 by fida-sil         ###   ########.fr       */
+/*   Created: 2026/01/08 11:34:35 by fida-sil          #+#    #+#             */
+/*   Updated: 2026/01/22 12:00:37 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "include/ft_printf.h"
+#include "ft_printf.h"
 
-static size_t	h_digits(unsigned int n)
+static	size_t	u_digits(unsigned int n)
 {
 	size_t	digits;
 
@@ -21,27 +21,23 @@ static size_t	h_digits(unsigned int n)
 		return (1);
 	while (n != 0)
 	{
+		n /= 10;
 		digits++;
-		n /= 16;
 	}
 	return (digits);
 }
 
-static void	put_h(unsigned int nbr, bool upper_case)
+void	put_u(unsigned int nbr)
 {
-	static char	upper[] = "0123456789ABCDEF";
-	static char	lower[] = "0123456789abcdef";
+	static char	digi[] = "0123456789";
 
-	if (nbr >= 16)
-		put_h(nbr / 16, upper_case);
-	if (upper_case == true)
-		write(1, &upper[nbr % 16], 1);
-	else
-		write(1, &lower[nbr % 16], 1);
+	if (nbr > 9)
+		put_u(nbr / 10);
+	write(1, &digi[nbr % 10], 1);
 }
 
-int	print_h(unsigned int nbr, bool upper_case)
+int	print_u(unsigned int nbr)
 {
-	put_h(nbr, upper_case);
-	return (h_digits(nbr));
+	put_u(nbr);
+	return (u_digits(nbr));
 }

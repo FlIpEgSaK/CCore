@@ -6,14 +6,14 @@
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/08 11:36:33 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/08 14:07:17 by fida-sil         ###   ########.fr       */
+/*   Updated: 2026/01/22 12:11:03 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef FT_PRINTF_H
 # define FT_PRINTF_H
 
-# include "Libft/libft.h"
+# include <unistd.h>
 # include <stdbool.h>
 # include <stdarg.h>
 # include <limits.h>
@@ -29,5 +29,6 @@ int	print_str(char *str);
 int	print_u(unsigned int nbr);
 int	print_h(unsigned int nbr, bool uppercase);
 int	print_int(int n);
+int	print_c(char c);
 
 #endif

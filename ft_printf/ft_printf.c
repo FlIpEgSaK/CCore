@@ -6,21 +6,18 @@
 /*   By: fida-sil <fida-sil@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/08 11:36:08 by fida-sil          #+#    #+#             */
-/*   Updated: 2026/01/19 16:25:36 by fida-sil         ###   ########.fr       */
+/*   Updated: 2026/01/22 14:06:37 by fida-sil         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "include/ft_printf.h"
+#include "ft_printf.h"
 
 static int	do_conversion(char sp_ltr, va_list args)
 {
 	if (sp_ltr == '%')
 		return (write(1, "%", 1));
 	else if (sp_ltr == 'c')
-	{
-		ft_putchar_fd(va_arg(args, int), 1);
-		return (1);
-	}
+		return (print_c(va_arg(args, int)));
 	else if (sp_ltr == 's')
 		return (print_str(va_arg(args, char *)));
 	else if (sp_ltr == 'p')
@@ -91,10 +88,9 @@ int	ft_printf(const char *fmt, ...)
 /*
 int main(void)
 {
-int a = 24;
-
-ft_printf("count: %d\n", ft_printf(""));
-printf("count: %d\n", printf(""));
+ft_printf("count: %d\n", ft_printf("%K"));
+printf("count: %d\n", printf("54"));
+}
 
 ft_printf("count: %d\n", ft_printf("char: %c\n", 'a'));
 printf("count: %d\n", printf("char: %c\n", 'a'));
