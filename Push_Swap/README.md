@@ -265,7 +265,7 @@ For full validation and bonus eligibility, the subject expects:
 * https://www.youtube.com/results?search_query=oceano+42+push_swap
 * https://42-cursus.gitbook.io/guide/2-rank-02/push_swap
 * https://pt.scribd.com/document/801805143/push-swap
-* https://medium.com/@jamierobertdawson push-swap-the-least-amount-of-moves-with-two-stacks-d1e76a71789a
+* https://medium.com/@jamierobertdawsonpush-swap-the-least-amount-of-moves-with-two-stacks-d1e76a71789a
 
 ### AI usage
 
