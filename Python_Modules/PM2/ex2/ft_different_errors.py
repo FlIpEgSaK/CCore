@@ -8,7 +8,7 @@ def garden_operations(operation_number: int) -> int | float | None:
     elif (op == 2):
         open("missing_file.txt")
     elif (op == 3):
-        return (str("ols") + 5)
+        return "ols" + 5
     else:
         return int(operation_number)
 
