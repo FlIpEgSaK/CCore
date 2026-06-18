@@ -9,12 +9,12 @@ class Plant:
  Age: {self.age} days old")
 
 
-Plants: list[Plant] = []
+plants: list[Plant] = []
 papoila = Plant("Papoila", 3.2, 1)
 girassol = Plant("Girassol", 5.6, 3)
 cannabis = Plant("Cannabis", 2.1, 12)
 
-Plants.extend([papoila, girassol, cannabis])
+plants.extend([papoila, girassol, cannabis])
 print("=== Garden Plant Registry ===")
-for plant in Plants:
+for plant in plants:
     plant.show()

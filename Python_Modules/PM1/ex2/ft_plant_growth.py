@@ -31,25 +31,25 @@ class Plant:
 
 
 def main() -> None:
-    Papoila = Plant("Papoila", 3.2, 1)
-    Girassol = Plant("Girassol", 5.6, 2)
-    Cannabis = Plant("Cannabis", 2.1, 3)
+    papoila = Plant("Papoila", 3.2, 1)
+    girassol = Plant("Girassol", 5.6, 2)
+    cannabis = Plant("Cannabis", 2.1, 3)
     print("=== Garden Plant Growth ===")
     for day in range(1, 8):
         print(f"=== Day {day} ===")
-        Papoila.grow()
-        Girassol.grow()
-        Cannabis.grow()
-        Papoila.age()
-        Girassol.age()
-        Cannabis.age()
-        Papoila.show()
-        Girassol.show()
-        Cannabis.show()
+        papoila.grow()
+        girassol.grow()
+        cannabis.grow()
+        papoila.age()
+        girassol.age()
+        cannabis.age()
+        papoila.show()
+        girassol.show()
+        cannabis.show()
     print(f"7 days Growth:\
- Papoila: {round(Papoila.height - Papoila.initial_height, 2)}cm,\
- Girassol: {round(Girassol.height - Girassol.initial_height, 2)}cm,\
- Cannabis: {round(Cannabis.height - Cannabis.initial_height, 2)}cm")
+ Papoila: {round(papoila.height - papoila.initial_height, 2)}cm,\
+ Girassol: {round(girassol.height - girassol.initial_height, 2)}cm,\
+ Cannabis: {round(cannabis.height - cannabis.initial_height, 2)}cm")
     print("=== Final Plant Registry ===")
 
 
