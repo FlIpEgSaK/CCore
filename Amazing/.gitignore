@@ -1,8 +1,20 @@
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Type-checking and test caches
 .mypy_cache/
 .pytest_cache/
-.venv/
+
+# Build artefacts
 build/
 dist/
 *.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Editor and OS files
+.vscode/
+.DS_Store

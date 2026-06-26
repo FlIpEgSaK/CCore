@@ -4,6 +4,17 @@ import sys
 from mazegen import MazeGenerator, Position
 
 
+# WALL_COLORS-l.18
+# MazeConfig-l.30
+# parse_bool-l.43
+# parse_position-l.56
+# parse_optional_int-l.72
+# parse_config_file-84
+# interactive_loop-150
+# run-189
+# main-212
+
+
 WALL_COLORS: dict[str, str] = {
     "default": "",
     "red": "\033[31m",
@@ -178,6 +189,8 @@ def interactive_loop(maze: MazeGenerator, output_file: str) -> None:
 def run(config_path: str) -> None:
     """Run the maze generator from a configuration file."""
     config = parse_config_file(config_path)
+
+    print(f"PERFECT mode: {config.perfect}")
 
     maze = MazeGenerator(
         width=config.width,

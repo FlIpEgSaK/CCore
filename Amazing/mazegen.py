@@ -20,6 +20,39 @@ Example:
 from collections import deque
 import random
 
+
+# ===================================#
+# CONSTS, TYPES, DIRECTNS: l.52      #
+# 42: l.69                           #
+# CLS Maze Head: l.78                #
+# _validate_parameters: l.111        #
+# _reset_grid: l.131                 #
+# _build_42_pattern: l.140           #
+# _pattern_cells_at: l.175           #
+# _free_cells_are_connected: l.186   #
+# _get_open_neighbors: l.224         #
+# _solve_shortest_path: l.244        #
+# _reconstruct_path: l.264           #
+# generate: l.283                    #
+# get_grid: l.306                    #
+# get_solution: l.310                #
+# get_solution_positions: l.314      #
+# _get_cell_marker: l.329            #
+# _color_wall: l.349                 #
+# render_ascii: l.356                #
+# to_hex_lines: l.413                #
+# _format_position: l.420            #
+# to_output_text: l.426              #
+# write_to_file: l.439               #
+# _generate_backtracker: l.449       #
+# _add_loops: l.471                  #
+# _has_open_3x3: l.529               #
+# _get_unvisited_neighbors: l.550    #
+# _is_inside: l.570                  #
+# _remove_wall_between: l.576        #
+# ===================================#
+
+
 NORTH = 1
 EAST = 2
 SOUTH = 4
@@ -302,7 +335,7 @@ class MazeGenerator:
         position: Position,
         path_positions: set[Position],
     ) -> str:
-        """Return the display marker for a maze cell."""
+        """Symbols for Entry, Exit, 42 Blocked cells and Path"""
         if position in self.blocked_cells:
             return "█"
 
