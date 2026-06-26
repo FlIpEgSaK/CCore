@@ -38,11 +38,11 @@ DIRECTIONS: dict[str, tuple[int, int, int, int]] = {
 RESET_COLOR = "\033[0m"
 
 PATTERN_42 = (
-    "# # ###",
-    "# #   #",
-    "### ###",
-    "  # #  ",
-    "  # ###",
+    "# #  ###",
+    "# #    #",
+    "###  ###",
+    "  #  #  ",
+    "  #  ###",
 )
 
 
@@ -125,6 +125,7 @@ class MazeGenerator:
         if (
             self.entry not in centered_cells
             and self.exit not in centered_cells
+            and self._free_cells_are_connected(centered_cells)
         ):
             return centered_cells
 
@@ -132,7 +133,11 @@ class MazeGenerator:
             for x in range(self.width - pattern_width + 1):
                 cells = self._pattern_cells_at(x, y)
 
-                if self.entry not in cells and self.exit not in cells:
+                if (
+                    self.entry not in cells
+                    and self.exit not in cells
+                    and self._free_cells_are_connected(cells)
+                ):
                     return cells
 
         print("Error: could not place the 42 pattern safely")
@@ -148,6 +153,44 @@ class MazeGenerator:
                     cells.add((origin_x + x, origin_y + y))
 
         return cells
+
+    def _free_cells_are_connected(
+        self,
+        blocked_cells: set[Position],
+    ) -> bool:
+        """Return True if all non-blocked cells form one region."""
+        free_cells: set[Position] = {
+            (x, y)
+            for y in range(self.height)
+            for x in range(self.width)
+            if (x, y) not in blocked_cells
+        }
+
+        if self.entry not in free_cells:
+            return False
+
+        visited: set[Position] = {self.entry}
+        stack: list[Position] = [self.entry]
+
+        while stack:
+            current_x, current_y = stack.pop()
+
+            for (
+                dx,
+                dy,
+                _current_wall,
+                _neighbor_wall,
+            ) in DIRECTIONS.values():
+                neighbor = (current_x + dx, current_y + dy)
+
+                if (
+                    neighbor in free_cells
+                    and neighbor not in visited
+                ):
+                    visited.add(neighbor)
+                    stack.append(neighbor)
+
+        return visited == free_cells
 
     def _get_open_neighbors(
         self,
@@ -213,9 +256,18 @@ class MazeGenerator:
         self._reset_grid()
 
         if self.algorithm == "backtracker":
-            self._generate_backtracker()
+            visited = self._generate_backtracker()
         else:
             raise ValueError(f"Unknown algorithm: {self.algorithm}")
+
+        expected_cells = (
+            self.width * self.height - len(self.blocked_cells)
+        )
+
+        if len(visited) != expected_cells:
+            raise ValueError(
+                "Maze generation left unreachable cells"
+            )
 
         if not self.perfect:
             self._add_loops()
@@ -255,13 +307,13 @@ class MazeGenerator:
             return "█"
 
         if position == self.entry:
-            return "E"
+            return "$"
 
         if position == self.exit:
-            return "X"
+            return "&"
 
         if position in path_positions:
-            return "@"
+            return "."
 
         return " "
 
@@ -365,7 +417,7 @@ class MazeGenerator:
                 f"Could not write output file: {output_file}"
             ) from error
 
-    def _generate_backtracker(self) -> None:
+    def _generate_backtracker(self) -> set[Position]:
         """Generate a perfect maze using iterative DFS backtracking."""
         visited: set[Position] = set()
         stack: list[Position] = []
@@ -385,6 +437,7 @@ class MazeGenerator:
                 stack.append(neighbor)
             else:
                 stack.pop()
+        return visited
 
     def _add_loops(self) -> None:
         """Remove some internal walls to create cycles."""
