@@ -29,6 +29,7 @@ lint-strict:
 	mypy . --strict
 
 build:
-	rm -f mazegen-*.whl
+	rm -f mazegen-*.whl mazegen-*.tar.gz
 	$(PYTHON) -m build
 	cp dist/mazegen-*.whl .
+	cp dist/mazegen-*.tar.gz .
