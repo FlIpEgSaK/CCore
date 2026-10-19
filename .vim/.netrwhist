@@ -1,0 +1,12 @@
+let g:netrw_dirhistmax  =10
+let g:netrw_dirhistcnt =6
+let g:netrw_dirhist_6='/home/kikas/CommonCore/Python_Modules/PM1/ex1'
+let g:netrw_dirhist_5='/home/kikas/CommonCore/Push_swap'
+let g:netrw_dirhist_4='/home/kikas/CommonCore/Push_swap/push_swap2'
+let g:netrw_dirhist_3='/home/kikas/CommonCore/Push_swap/push_swap'
+let g:netrw_dirhist_2='/home/kikas/CommonCore/exampract/rendu/print_bits'
+let g:netrw_dirhist_1='/home/kikas/CommonCore/exampract/rendu/print_hex'
+let g:netrw_dirhist_0='/home/kikas/CommonCore/exampract/rendu/is_power_of_2'
+let g:netrw_dirhist_9='/home/kikas/CommonCore/exampract/rendu/hidenp'
+let g:netrw_dirhist_8='/home/kikas/CommonCore/exampract/rendu/is_power_of_2'
+let g:netrw_dirhist_7='/home/kikas/CommonCore/exampract/rendu/ft_strlen'
