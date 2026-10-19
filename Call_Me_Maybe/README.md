@@ -1,0 +1,175 @@
+*This project has been created as part of the 42 curriculum by kikas.*
+
+# Call Me Maybe
+
+## Description
+
+Call Me Maybe converts a natural-language request into a structured function
+call. It uses the `Qwen/Qwen3-0.6B` language model through the provided
+`llm_sdk` package. The model chooses a function and generates the argument
+values; Python does not select functions or extract arguments with keyword
+heuristics.
+
+The generated result contains exactly `prompt`, `name`, and `parameters`.
+Pydantic models built from `functions_definition.json` validate each result.
+
+## Instructions
+
+The project requires Python 3.10 or later and `uv`. Install the project and its
+dependencies from the repository directory:
+
+```sh
+uv sync
+```
+
+Run with the sample inputs:
+
+```sh
+uv run python -m src
+```
+
+The standard default input files are `data/input/functions_definition.json`
+and `data/input/function_calling_tests.json`. In this checkout, the school-
+provided files remain in `data/data/input/`; if the standard paths are absent,
+the program automatically reads those supplied files without moving or editing
+them. Results are written to `data/output/function_calling_results.json`; the
+output directory is created automatically and is not intended for submission.
+
+Custom paths can be supplied as follows:
+
+```sh
+uv run python -m src \
+  --functions_definition data/input/functions_definition.json \
+  --input data/input/function_calling_tests.json \
+  --output data/output/function_calling_results.json
+```
+
+Common development commands:
+
+```sh
+make lint
+make lint-strict
+uv run python -m unittest discover -s tests
+make clean
+```
+
+The first run may need to download the model. Model and tokenizer files are
+managed by the SDK and Hugging Face cache.
+
+## Algorithm
+
+1. The program validates both input files before loading the model. Each
+   function definition is represented by Pydantic models.
+2. The model receives the user request and descriptions of all available
+   functions using the Qwen chat prompt format with the reasoning section
+   closed before generation. The decoder uses only the SDK's public `encode`,
+   `get_logits_from_input_ids`, and vocabulary-path methods.
+3. Fixed JSON text is tokenized directly and checked for an exact byte
+   round-trip. For model-selected text, the decoder gets the SDK vocabulary
+   path, maps byte-level BPE token IDs to bytes, and evaluates logits only for
+   tokens that keep the output prefix valid.
+4. The output is generated in a fixed JSON structure. The function name is
+   constrained to one of the definitions, parameter names and ordering come
+   from that selected definition, and scalar values are constrained to valid
+   JSON strings, numbers, integers, or booleans. JSON string escapes and
+   incomplete UTF-8 prefixes are handled during decoding.
+5. Once generation completes, the program parses the JSON and validates it
+   against a Pydantic model with extra fields forbidden. An invalid or
+   incomplete result is reported as an error; it is never silently skipped or
+   written as a successful result.
+
+This is constrained decoding rather than prompt-only JSON generation: invalid
+tokens are excluded before selection, so successful results are parseable JSON
+with the required keys and parameter types.
+
+## Design decisions
+
+- Function selection and argument extraction use the LLM's logits; there is no
+  keyword-based or hardcoded selection fallback.
+- JSON keys, parameter names, and function names are constrained by the loaded
+  definitions. The original prompt is copied exactly into the result.
+- The current decoder supports required scalar parameters of type `number`,
+  `integer`, `string`, and `boolean`. Other parameter types fail with a clear
+  error rather than being silently treated as strings.
+- Regex arguments use Python syntax without slash delimiters or JavaScript
+  flags; for example, `\d+` rather than `/\d+/g`.
+- The SDK is included as a local dependency so `uv sync` installs the
+  dependencies needed by the supplied model wrapper.
+- Model loading, input parsing, generation, validation, and output writing are
+  handled at the CLI boundary. On failure, the program prints an error to
+  standard error and exits non-zero.
+
+## Performance and reliability
+
+Fixed JSON text is tokenized without a model forward pass. For function choice
+and argument values, the decoder obtains logits through the SDK's public
+method, ranks candidate vocabulary tokens, and validates them against the
+schema-valid prefix. This avoids wasting forward passes on deterministic
+punctuation and keys, and avoids a separate unconstrained
+generation-and-repair pass. String values are limited to 128 bytes, with room
+to finish an incomplete UTF-8 sequence, and generation is capped at 2,048 new
+tokens to prevent a runaway loop.
+
+JSON validity and scalar type compliance are enforced by the decoder and
+Pydantic validation. The supplied 11-prompt evaluation set produced 11
+function calls with the expected function names and argument values. The full
+run took 34.48 seconds in the current environment, including model loading but
+excluding first-time dependency and model downloads. Accuracy and runtime can
+vary with the model version and hardware.
+
+## Challenges
+
+The small model may produce malformed JSON or choose an invalid function name
+without guidance. The decoder addresses this by masking every token that would
+break the JSON structure or the selected function's schema. Vocabulary tokens
+are byte-level pieces, so the implementation validates byte prefixes rather
+than assuming each token is a complete character.
+
+## Testing strategy
+
+The unit tests use a deterministic fake SDK model to exercise function
+selection, multi-parameter output, numbers, booleans, JSON escaping, and final
+schema validation without downloading model weights. Run them with:
+
+```sh
+uv run python -m unittest discover -s tests
+```
+
+For end-to-end verification, run the CLI with the supplied sample files and
+check that the output parses as JSON and every result has exactly the required
+keys and argument types.
+
+## Example
+
+Given the request:
+
+```text
+What is the sum of 40 and 2?
+```
+
+and an `fn_add_numbers` definition with numeric `a` and `b` parameters, the
+result has this shape:
+
+```json
+{
+  "prompt": "What is the sum of 40 and 2?",
+  "name": "fn_add_numbers",
+  "parameters": {
+    "a": 40,
+    "b": 2
+  }
+}
+```
+
+## Resources
+
+- [Hugging Face Transformers documentation](https://huggingface.co/docs/transformers/)
+- [Qwen3 model page](https://huggingface.co/Qwen/Qwen3-0.6B)
+- [Pydantic documentation](https://docs.pydantic.dev/)
+- [Python `json` module documentation](https://docs.python.org/3/library/json.html)
+- [Constrained decoding overview](https://arxiv.org/abs/2307.09702)
+
+AI assistance was used to inspect the assignment requirements, implement the
+constrained decoder and input/output validation, add automated tests, and
+prepare this documentation. All implementation and test changes should be
+reviewed and understood by the project authors.
