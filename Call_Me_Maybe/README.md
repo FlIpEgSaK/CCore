@@ -128,8 +128,8 @@ than assuming each token is a complete character.
 ## Testing strategy
 
 The unit tests use a deterministic fake SDK model to exercise function
-selection, multi-parameter output, numbers, booleans, JSON escaping, and final
-schema validation without downloading model weights. Run them with:
+selection, multi-parameter output, numbers, booleans, JSON escaping, and
+Pydantic schema validation without downloading model weights. Run them with:
 
 ```sh
 uv run python -m unittest discover -s tests
