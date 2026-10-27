@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by kikas.*
+*This project has been created as part of the 42 curriculum by fida-sil.*
 
 # Call Me Maybe
 
@@ -162,14 +162,13 @@ result has this shape:
 ```
 
 ## Resources
-
+- Youtube (can´t find the links but was the major resource used to understand and project and how LLM´s and constrained decoding works)
 - [Hugging Face Transformers documentation](https://huggingface.co/docs/transformers/)
 - [Qwen3 model page](https://huggingface.co/Qwen/Qwen3-0.6B)
 - [Pydantic documentation](https://docs.pydantic.dev/)
 - [Python `json` module documentation](https://docs.python.org/3/library/json.html)
 - [Constrained decoding overview](https://arxiv.org/abs/2307.09702)
 
-AI assistance was used to inspect the assignment requirements, implement the
-constrained decoder and input/output validation, add automated tests, and
-prepare this documentation. All implementation and test changes should be
-reviewed and understood by the project authors.
+AI assistance was used to inspect the assignment requirements, help learning some specific features and implement the
+constrained decoder and input/output validation, create the test file, and
+prepare this documentation. All implementation done by AI was inspected reviewed and tested beforehand. 
