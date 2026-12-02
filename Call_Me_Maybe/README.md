@@ -28,11 +28,27 @@ Run with the sample inputs:
 uv run python -m src
 ```
 
-The standard default input files are `data/input/functions_definition.json`
-and `data/input/function_calling_tests.json`. In this checkout, the school-
-provided files remain in `data/data/input/`; if the standard paths are absent,
-the program automatically reads those supplied files without moving or editing
-them. Results are written to `data/output/function_calling_results.json`; the
+For the interactive menu:
+
+```sh
+uv run python -m src.interactive
+```
+
+Choose **Start** to enter prompts; press **Esc** at the prompt or enter
+`:menu` to return to the main menu. **Customize** changes the display name,
+ASCII robot, or display mode, and **Exit** quits. Pretty and compact JSON modes
+show the generated function call. Answer-only mode executes one of the
+supported functions and displays its return value. The model may choose an
+incorrect function or arguments, especially for ambiguous or unusual prompts,
+so treat the answer as a demonstration rather than a guarantee of accuracy.
+Generation and execution errors are reported to standard error; in answer-only
+mode, they are also shown with a sad robot. This interactive option does not
+change the standard CLI's JSON output or constrained-decoding schema.
+
+The default input files are `data/input/functions_definition.json` and
+`data/input/function_calling_tests.json`. The program reads these paths and
+reports an error if either file is missing; it does not search alternate
+locations. Results are written to `data/output/function_calls.json`; the
 output directory is created automatically and is not intended for submission.
 
 Custom paths can be supplied as follows:
@@ -41,7 +57,7 @@ Custom paths can be supplied as follows:
 uv run python -m src \
   --functions_definition data/input/functions_definition.json \
   --input data/input/function_calling_tests.json \
-  --output data/output/function_calling_results.json
+  --output data/output/function_calls.json
 ```
 
 Common development commands:
@@ -56,7 +72,7 @@ make clean
 The first run may need to download the model. Model and tokenizer files are
 managed by the SDK and Hugging Face cache.
 
-## Algorithm
+## Algorithm explanation
 
 1. The program validates both input files before loading the model. Each
    function definition is represented by Pydantic models.
@@ -99,7 +115,7 @@ with the required keys and parameter types.
   handled at the CLI boundary. On failure, the program prints an error to
   standard error and exits non-zero.
 
-## Performance and reliability
+## Performance analysis
 
 Fixed JSON text is tokenized without a model forward pass. For function choice
 and argument values, the decoder obtains logits through the SDK's public
@@ -117,7 +133,7 @@ run took 34.48 seconds in the current environment, including model loading but
 excluding first-time dependency and model downloads. Accuracy and runtime can
 vary with the model version and hardware.
 
-## Challenges
+## Challenges faced
 
 The small model may produce malformed JSON or choose an invalid function name
 without guidance. The decoder addresses this by masking every token that would
@@ -139,7 +155,7 @@ For end-to-end verification, run the CLI with the supplied sample files and
 check that the output parses as JSON and every result has exactly the required
 keys and argument types.
 
-## Example
+## Example usage
 
 Given the request:
 
@@ -155,8 +171,8 @@ result has this shape:
   "prompt": "What is the sum of 40 and 2?",
   "name": "fn_add_numbers",
   "parameters": {
-    "a": 40,
-    "b": 2
+    "a": 40.0,
+    "b": 2.0
   }
 }
 ```
@@ -169,6 +185,7 @@ result has this shape:
 - [Python `json` module documentation](https://docs.python.org/3/library/json.html)
 - [Constrained decoding overview](https://arxiv.org/abs/2307.09702)
 
-AI assistance was used to inspect the assignment requirements, help learning some specific features and implement the
-constrained decoder and input/output validation, create the test file, and
-prepare this documentation. All implementation done by AI was inspected reviewed and tested beforehand. 
+AI assistance was used to review the assignment requirements, support learning
+about specific features, help implementing the constrained decoder and input/output
+validation, create test files, and enrich this documentation. The AI-assisted
+implementation was reviewed and tested.

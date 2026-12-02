@@ -1,4 +1,4 @@
-.PHONY: install run debug clean lint lint-strict
+.PHONY: install run run-interactive debug clean lint lint-strict
 
 install:
 	uv sync
@@ -6,11 +6,14 @@ install:
 run:
 	uv run python -m src
 
+run-interactive:
+	uv run python -m src.interactive
+
 debug:
 	uv run python -m pdb -m src
 
 clean:
-	rm -rf src/__pycache__ tests/__pycache__ .mypy_cache .pytest_cache
+	rm -rf src/__pycache__ tests/__pycache__ .mypy_cache .pytest_cache data/output/function_calls.json
 
 lint:
 	uv run flake8 .

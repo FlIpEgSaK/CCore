@@ -15,7 +15,6 @@ from src.validator import FunctionDefinition
 
 _DEFAULT_FUNCTIONS_PATH = "data/input/functions_definition.json"
 _DEFAULT_PROMPTS_PATH = "data/input/function_calling_tests.json"
-_SCHOOL_INPUT_DIRECTORY = Path("data/data/input")
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -35,18 +34,10 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output",
-        default="data/output/function_calling_results.json",
+        default="data/output/function_calls.json",
         help="Path to the output JSON file.",
     )
     return parser.parse_args()
-
-
-def resolve_default_input(file_path: str, default_path: str) -> str:
-    """Fall back to the supplied school data layout when needed."""
-    if file_path != default_path or Path(file_path).exists():
-        return file_path
-    school_path = _SCHOOL_INPUT_DIRECTORY / Path(default_path).name
-    return str(school_path) if school_path.is_file() else file_path
 
 
 def load_model() -> Any:
@@ -125,12 +116,8 @@ def main() -> int:
     """Run inference and write validated function calls to the output file."""
     args = parse_arguments()
     try:
-        functions_path = resolve_default_input(
-            args.functions_definition, _DEFAULT_FUNCTIONS_PATH
-        )
-        prompts_path = resolve_default_input(args.input, _DEFAULT_PROMPTS_PATH)
-        raw_functions = load_json_file(functions_path)
-        raw_tests = load_json_file(prompts_path)
+        raw_functions = load_json_file(args.functions_definition)
+        raw_tests = load_json_file(args.input)
         functions_data, prompts = validate_inputs(raw_functions, raw_tests)
 
         model = load_model()
