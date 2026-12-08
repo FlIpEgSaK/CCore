@@ -65,7 +65,9 @@ Common development commands:
 ```sh
 make lint
 make lint-strict
-uv run python -m unittest discover -s tests
+make run
+#or
+make run-interactive
 make clean
 ```
 
@@ -141,15 +143,7 @@ break the JSON structure or the selected function's schema. Vocabulary tokens
 are byte-level pieces, so the implementation validates byte prefixes rather
 than assuming each token is a complete character.
 
-## Testing strategy
-
-The unit tests use a deterministic fake SDK model to exercise function
-selection, multi-parameter output, numbers, booleans, JSON escaping, and
-Pydantic schema validation without downloading model weights. Run them with:
-
-```sh
-uv run python -m unittest discover -s tests
-```
+## TESTING
 
 For end-to-end verification, run the CLI with the supplied sample files and
 check that the output parses as JSON and every result has exactly the required

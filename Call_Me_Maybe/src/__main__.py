@@ -129,6 +129,9 @@ def main() -> int:
         with output_path.open("w", encoding="utf-8") as output_file:
             json.dump(results, output_file, indent=2, ensure_ascii=False)
             output_file.write("\n")
+    except KeyboardInterrupt:
+        print("\nInterrupted by user.", file=sys.stderr)
+        return 130
     except Exception as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

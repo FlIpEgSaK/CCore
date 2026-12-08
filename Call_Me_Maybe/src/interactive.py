@@ -433,7 +433,10 @@ def main() -> int:
         if choice == "1":
             decoder = _run_session(decoder, settings)
         elif choice == "2":
-            _customize(settings)
+            try:
+                _customize(settings)
+            except (EOFError, KeyboardInterrupt):
+                print("\nReturning to the main menu.")
         elif choice == "3":
             _show_goodbye(settings)
             return 0
