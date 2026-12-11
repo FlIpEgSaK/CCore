@@ -2,14 +2,19 @@
 
 ## Status and scope
 
-Phase 0 now has a map-loading command line in `main.py`. Phase 1 (the map
-models and parser) and Phase 2 (the independent simulation validator) are
-implemented. Phase 3, including Dijkstra pathfinding and a solver, has **not**
-been started.
+The map models, parser, structural validator, command-line interface,
+simulation replay validator, and scheduler are implemented. The scheduler
+plans routes in a time-expanded graph and reserves zone and shared-link
+capacity before accepting each drone's route. `test_scheduler.py` checks the
+nine required subject turn limits and separately exercises the optional
+challenger map.
 
-The project instruction file mentioned earlier was not present. The current
-implementation follows the map format, decisions, and constraints in the
-project instructions supplied in the conversation.
+The browser-based delivery game and capacity report are layered on the same
+validated schedule. The game uses the source map's zone coordinates and live
+zone/link capacities; visual pickup and delivery frames do not add simulation
+turns or alter map data. The local web server uses only Python's standard
+library and serves original pixel-art HTML Canvas scenes without third-party
+runtime packages.
 
 ## Classes and functions
 
@@ -74,9 +79,73 @@ project instructions supplied in the conversation.
 ### Command line
 
 - `main.main` accepts one map path, prints a usage or line-numbered error and
-  returns a non-zero status on failure, or prints a summary on success.
-  `test_main.py` checks success, usage, and file-error output. The Makefile
-  supports `make run MAP=maps/easy/01_linear_path.txt`.
+  returns a non-zero status on failure, or prints the schedule on success.
+  `--visual` and `--color` add turn labels and color movement tokens using
+  their destination zones' parsed colors. `--capacity-info` writes static
+  zone/link limits to stderr while keeping schedule stdout unchanged.
+  `make run-interactive` launches the separate local browser app and map
+  picker. `test_main.py` checks normal and visual output, capacity reporting,
+  usage, and file errors. The ordinary `make run MAP=...` behavior is
+  unchanged.
+
+### Delivery visualization
+
+- `DeliveryScenario` selects an illustrative Portuguese locality and setting
+  based on the input map filename; it does not change coordinates or map data.
+- `DroneSnapshot` and `VisualFrame` hold view-only states derived from the
+  validated schedule. Restricted flights appear on their shared connection,
+  and live per-drone zone/link capacity is calculated from each turn.
+- `build_visual_frames` traces the original movements, chooses a visited hub
+  for parcel pickup, and adds pre-flight, pickup, and handover animation frames.
+  Those frames repeat the current turn number and do not insert schedule moves
+  or waits.
+- `interactive.py` serves a safe, local-only map catalog and replay-validated
+  map payloads to the browser. The browser client uses the source coordinates
+  for its route overlay and keeps the original simulator rules unchanged.
+- `web/game.js` draws the exact map graph in an isometric projection, with
+  original Portuguese pixel-art streets, homes, landmarks, people, animals,
+  animated drones, and event messages for parcel pickup and delivery. Scenery
+  detail scales with map difficulty; added neighborhood streets are identified
+  as decorative rather than subject routes.
+- The **Expand map** control enlarges the scene in-page while retaining the
+  live fleet/capacity panel; Escape and the close button restore the normal
+  layout.
+- Waypoint hover reveals readable names, capacities, and source coordinates;
+  static labels are limited on dense maps to avoid obscuring routes. The
+  illustrative street scene does not georeference or change the subject map.
+- `make run-interactive` starts the local server, opens the browser, and leaves
+  the server running until Ctrl+C. The backend has no third-party runtime
+  dependencies.
+- `format_capacity_info` provides the optional CLI summary. `test_visualizer.py`
+  checks restricted-flight capacity, pickup/delivery states, unchanged turn
+  counts, locality selection, and every supplied map's visual timeline.
+- `test_interactive.py` checks map selection metadata, the serialized
+  replay-validated schedule, and rejection of map paths outside the catalog.
+
+### Scheduling
+
+- `FlyInScheduler.__init__` indexes zones and bidirectional connections and
+  identifies the start and end hubs.
+- `shortest_distances` computes movement-turn estimates from each zone to the
+  end, charging two turns only when the next zone is restricted.
+- `_reachable` rejects maps with no route from start to end that avoids blocked
+  zones.
+- `solve` plans drones against previously reserved capacities, constructs one
+  token line per turn, then replay-validates the complete schedule.
+- `_plan_drone` searches `(zone, turn)` states. It considers waiting, one-turn
+  movement, and two-turn restricted flights, and checks both relevant link
+  turns before accepting a restricted move.
+- `_add_search_state` keeps the least-penalized path to a time-expanded state;
+  equal-arrival-time routes favor priority zones.
+- `_reconstruct_steps` rebuilds the selected route. `_reserve_steps` records
+  zone occupancy, shared bidirectional link usage, and the required output
+  tokens for each transition.
+- `_zone_available`, `_link_available`, `_reserve_zone`, and `_reserve_link`
+  apply the map capacities at the corresponding turn. `_add_action` collects
+  each drone's token in the output turn.
+- The planner no longer selects hand-authored schedules by map name or drone
+  count. Its routes are checked by the independent `SimulationValidator`
+  before they are returned.
 
 ### Independent simulation validator
 
@@ -105,6 +174,36 @@ project instructions supplied in the conversation.
 
 Run all tests with `pytest -q` from the project root.
 
+In `test_visualizer.py`:
+
+- `test_visual_frames_show_pickup_without_adding_simulation_turns` checks the
+  visual-only parcel collection stages and unchanged subject turn count.
+- `test_visual_frames_show_restricted_transit_and_both_link_turns` checks
+  in-flight drawing state and link use on both restricted-flight turns.
+- `test_visual_frames_show_customer_delivery_completion` checks final handoff.
+- `test_direct_route_uses_depot_as_pickup_without_adding_a_stop` covers maps
+  with no intermediate hub.
+- `test_capacity_report_describes_zone_and_shared_link_limits` checks the
+  optional capacity summary.
+- `test_supplied_maps_have_distinct_portuguese_delivery_settings` checks
+  location selection by map name.
+- `test_visualizer_replays_every_supplied_map_without_adding_turns` confirms
+  all supplied schedules produce complete visual timelines without extra
+  simulation turns.
+
+In `test_scheduler.py`:
+
+- `test_required_maps_meet_subject_turn_limit` checks that all nine required
+  maps produce valid schedules within the subject turn limits.
+- `test_optional_challenger_stays_within_reference_turn_limit` preserves
+  optional stress coverage for the Impossible Dream map.
+- `test_general_scheduler_handles_unnamed_capacity_chain` checks a capacity
+  pipeline on a map that does not match a supplied challenge-map name.
+- `test_general_scheduler_reserves_restricted_link_for_both_turns` checks
+  that restricted flight and arrival turns both reserve the shared link.
+- `test_general_scheduler_reports_disconnected_map` distinguishes a valid but
+  unsolvable map from a parser error.
+
 In `test_parser.py`:
 
 - `test_parses_all_available_maps` parses every `.txt` map under `maps/` and
@@ -117,8 +216,9 @@ In `test_parser.py`:
   default ordinary-zone capacity.
 - `test_reports_map_errors_with_source_line` checks order errors, duplicate
   declarations and links, self-links, unknown or early zones, invalid
-  capacities, endpoint counts, blocked endpoints, and non-positive drone
-  counts with their expected lines.
+  capacities, endpoint counts, and non-positive drone counts with their
+  expected lines. Blocked-zone entry is tested by the simulation-validator
+  suite.
 - `test_reports_missing_endpoints_at_end_of_file` checks the EOF line used for
   a missing endpoint.
 - `test_rejects_malformed_declarations` checks malformed syntax and metadata.
@@ -191,9 +291,10 @@ In `test_simulation_validator.py`:
 - Blank output lines are ignored by `parse_turns`; each remaining non-blank
   line is one turn. A drone in flight at end-of-output is reported as missing
   its required next-turn arrival.
-- No pathfinding algorithm is implemented in this phase. The later solver
-  must use a hand-written Dijkstra algorithm with `heapq`; no graph library is
-  used here.
+- The scheduler uses `heapq` and no graph-logic library. It plans drones in
+  ID order, so its feasible reservations are not a proof of globally optimal
+  makespan; the subject's required turn limits are the measured acceptance
+  criteria.
 
 ## What I understood
 
@@ -215,7 +316,9 @@ In `test_simulation_validator.py`:
   while in flight, uses link capacity on both flight and arrival turns, and
   must appear with its arrival token next.
 
-## Next phase
+## Recommended next work
 
-Phase 3 is pathfinding and scheduling. It has not been started; do not begin it
-until requested.
+The base scheduler remains deterministic and unchanged by the visualizer.
+Further work could explore an optional, bounded group-schedule optimizer; keep
+the current schedule as the default and validator-checked fallback. The
+challenger-map test remains stress coverage, not a mandatory subject criterion.

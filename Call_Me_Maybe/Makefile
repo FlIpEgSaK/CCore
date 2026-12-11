@@ -1,10 +1,13 @@
-.PHONY: install run run-interactive debug clean lint lint-strict
+.PHONY: install run run-tests run-interactive debug clean lint lint-strict
 
 install:
 	uv sync
 
 run:
 	uv run python -m src
+
+run-tests:
+	uv run python -m unittest discover -s tests -v
 
 run-interactive:
 	uv run python -m src.interactive

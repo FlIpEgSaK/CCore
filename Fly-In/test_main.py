@@ -20,6 +20,33 @@ def test_main_prints_turn_schedule(capsys: pytest.CaptureFixture[str]) -> None:
     assert not output.err
 
 
+def test_visual_mode_colors_tokens_with_destination_zone_metadata(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Apply parsed zone colors to movement tokens in visual mode."""
+    result = main([str(MAP_FILE), "--visual"])
+    output = capsys.readouterr()
+
+    assert result == 0
+    assert "\033[34mD1-waypoint1\033[0m" in output.out
+    assert "\033[31mD1-goal\033[0m" in output.out
+    assert not output.err
+
+
+def test_capacity_info_goes_to_stderr_without_changing_schedule_output(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Keep schedule stdout intact when requesting the capacity report."""
+    result = main(["--capacity-info", str(MAP_FILE)])
+    output = capsys.readouterr()
+
+    assert result == 0
+    assert "D1-waypoint1" in output.out
+    assert "Zonas:" in output.err
+    assert "waypoint1: 1 drone" in output.err
+    assert "start-waypoint1: 1 drone por turno" in output.err
+
+
 def test_main_reports_usage_without_a_map(capsys: pytest.CaptureFixture[str]) -> None:
     """Return a non-zero status and show usage for invalid argument count."""
     result = main([])

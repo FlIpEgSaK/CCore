@@ -66,7 +66,7 @@ Common development commands:
 make lint
 make lint-strict
 make run
-#or
+make run-tests
 make run-interactive
 make clean
 ```
@@ -143,11 +143,23 @@ break the JSON structure or the selected function's schema. Vocabulary tokens
 are byte-level pieces, so the implementation validates byte prefixes rather
 than assuming each token is a complete character.
 
-## TESTING
+## Testing
 
-For end-to-end verification, run the CLI with the supplied sample files and
-check that the output parses as JSON and every result has exactly the required
-keys and argument types.
+Run the deterministic unit tests with:
+
+```sh
+make run-tests
+```
+
+These tests use a small fake model vocabulary and do not download model
+weights. They cover constrained number prefixes, JSON string escapes and
+partial UTF-8 sequences, boolean values, final Pydantic validation, and the
+requirement that the decoder selects from the defined functions.
+
+For an end-to-end check with the supplied prompts, run `make run`. The first
+run may download model weights. Check that the generated
+`data/output/function_calls.json` contains one valid function-call object per
+input prompt, with the required keys and parameter types.
 
 ## Example usage
 

@@ -1,10 +1,13 @@
-.PHONY: install run debug clean lint lint-strict
+.PHONY: install run run-interactive debug clean lint lint-strict
 
 install:
 	python3 -m pip install -r requirements.txt
 
 run:
 	python3 main.py $(MAP)
+
+run-interactive:
+	python3 interactive.py
 
 debug:
 	python3 -m pdb main.py $(MAP)

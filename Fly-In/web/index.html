@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d3a">
+    <title>Fly-In | Parcel routes</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/game.css">
+    <script defer src="/game.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup" aria-label="Fly-In delivery game">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <div class="brand-title">FLY-IN</div>
+            <div class="brand-subtitle">PORTUGAL DELIVERY CLUB</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="connection-light" aria-hidden="true"></span>
+          <span>LOCAL SIMULATION</span>
+          <span class="portugal-flag" aria-label="Portuguese flag">
+            <i></i><b></b>
+          </span>
+        </div>
+      </header>
+
+      <section class="intro-row">
+        <div>
+          <p class="eyebrow">A LITTLE PACKAGE, A LONG WAY HOME</p>
+          <h1>Choose a route. Deliver the day.</h1>
+          <p class="intro-copy">
+            Explore a pixel-painted Portuguese setting while the original
+            Fly-In schedule guides every flight.
+          </p>
+        </div>
+        <div class="route-stamp">
+          <span class="stamp-top">ROUTE DATA</span>
+          <strong>SUBJECT MAP</strong>
+          <span class="stamp-bottom">coordinates unchanged</span>
+        </div>
+      </section>
+
+      <section class="game-layout" aria-label="Interactive delivery simulator">
+        <section class="world-card">
+          <div class="world-heading">
+            <div class="place-heading">
+              <span id="level-badge" class="level-badge">LOADING</span>
+              <h2 id="city-title">Preparing the route...</h2>
+              <p id="city-subtitle">Reading the supplied maps</p>
+            </div>
+            <div class="map-selectors">
+              <label>
+                <span>ROUTE CLASS</span>
+                <select id="level-select" aria-label="Select route class"></select>
+              </label>
+              <label>
+                <span>MAP</span>
+                <select id="map-select" aria-label="Select map"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="world-frame">
+            <div class="world-topline">
+              <span id="scene-label">PORTUGAL · PIXEL FIELD NOTES</span>
+              <div class="world-toolbar">
+                <span id="turn-label">TURN 0 / 0</span>
+                <button
+                  id="map-expand-button"
+                  class="expand-map-button"
+                  type="button"
+                  aria-expanded="false"
+                  aria-label="Expand the map view"
+                >EXPAND MAP</button>
+              </div>
+            </div>
+            <div class="scene-canvas-wrap">
+              <canvas
+                id="world"
+                width="640"
+                height="360"
+                role="img"
+                aria-label="Isometric pixel-art Portuguese scene with the original map routes"
+                tabindex="0"
+              ></canvas>
+              <div id="zone-tooltip" class="zone-tooltip" role="status" hidden></div>
+            </div>
+            <div class="world-bottomline">
+              <span id="landmark-label">Original pixel art inspired by real places</span>
+              <span class="scene-route-note">DECORATIVE LANES · BRIGHT LINKS = SUBJECT ROUTES</span>
+              <span class="map-key">
+                <i class="key-depot"></i>DEPOT
+                <i class="key-hub"></i>HUB
+                <i class="key-client"></i>CLIENT
+              </span>
+            </div>
+          </div>
+
+          <div class="playback-bar">
+            <div class="playback-buttons">
+              <button id="start-button" class="start-button" type="button" disabled>
+                <span aria-hidden="true">▶</span> START DELIVERIES
+              </button>
+              <button id="step-button" class="icon-button" type="button" aria-label="Next frame" disabled>
+                NEXT
+              </button>
+              <button id="reset-button" class="icon-button" type="button" disabled>
+                RESET
+              </button>
+            </div>
+            <label class="speed-control">
+              <span>FLIGHT PACE</span>
+              <input id="speed-range" type="range" min="250" max="1400" step="50" value="650">
+              <output id="speed-label" for="speed-range">1.0x</output>
+            </label>
+          </div>
+          <div id="frame-caption" class="frame-caption" aria-live="polite">
+            Select a map to prepare the delivery route.
+          </div>
+          <div id="delivery-message" class="delivery-message" data-kind="ready" aria-live="polite">
+            <span class="delivery-message-icon" aria-hidden="true">!</span>
+            <span class="delivery-message-copy">
+              <strong>READY FOR TAKEOFF</strong>
+              <small>Pickup and delivery updates will appear here.</small>
+            </span>
+          </div>
+        </section>
+
+        <aside class="mission-panel">
+          <section class="mission-card location-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">TODAY'S DELIVERY BOARD</p>
+                <h2 id="mission-place">PORTUGAL</h2>
+              </div>
+              <span id="weather-chip" class="weather-chip">SCHEMATIC</span>
+            </div>
+            <p id="mission-setting" class="mission-setting">
+              A fictional delivery story on the supplied subject map.
+            </p>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <span>DELIVERED</span>
+                <strong id="delivered-stat">0 / 0</strong>
+              </div>
+              <div class="stat-tile">
+                <span>IN FLIGHT</span>
+                <strong id="airborne-stat">0</strong>
+              </div>
+              <div class="stat-tile">
+                <span>PARCELS ONBOARD</span>
+                <strong id="cargo-stat">0</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="capacity-card">
+            <div class="card-heading capacity-heading">
+              <div>
+                <p class="eyebrow">LIVE · PER DRONE</p>
+                <h2>CAPACITY WATCH</h2>
+              </div>
+              <span class="live-pill"><i></i> LIVE</span>
+            </div>
+            <p class="capacity-note">
+              Current zone occupancy or shared-link use, compared with its limit.
+            </p>
+            <div id="fleet-list" class="fleet-list" aria-live="polite">
+              <p class="empty-state">Choose a map to load its fleet.</p>
+            </div>
+          </section>
+
+          <section class="legend-card">
+            <div class="legend-title">FLIGHT NOTES</div>
+            <p><span class="note-icon">01</span> Streets follow the subject map's original route links.</p>
+            <p><span class="note-icon">02</span> Pickup and handover scenes add no simulation turns.</p>
+            <p><span class="note-icon">03</span> Hover over a waypoint to read its name, capacity, and coordinates.</p>
+            <p><span class="note-icon">04</span> Pixel scenery is illustrative, not georeferenced street data.</p>
+          </section>
+        </aside>
+      </section>
+
+      <footer class="footer">
+        <span>FLY-IN · DELIVERY IS A SIMULATION · NO REAL DRONES</span>
+        <span id="server-status">CONNECTING TO LOCAL SIMULATOR...</span>
+      </footer>
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+    </main>
+  </body>
+</html>

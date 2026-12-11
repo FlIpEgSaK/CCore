@@ -137,7 +137,12 @@ class MapParser:
         role = ZoneRole(match.group(1))
         max_drones = options.get("max_drones")
         parsed_capacity = (
-            self._parse_integer(max_drones, "max_drones", line_number)
+            self._parse_integer(
+                max_drones,
+                f"zone {match.group(2)!r} capacity",
+                line_number,
+                require_positive=role is ZoneRole.HUB,
+            )
             if max_drones is not None
             else 1
         )
@@ -162,8 +167,13 @@ class MapParser:
             line_number,
         )
         capacity = options.get("max_link_capacity")
+        connection_name = f"{match.group(1)}-{match.group(2)}"
         parsed_capacity = (
-            self._parse_integer(capacity, "max_link_capacity", line_number)
+            self._parse_integer(
+                capacity,
+                f"connection {connection_name!r} capacity",
+                line_number,
+            )
             if capacity is not None
             else 1
         )
@@ -209,7 +219,14 @@ class MapParser:
             options[key] = value
         return options
 
-    def _parse_integer(self, value: str, field: str, line_number: int) -> int:
+    def _parse_integer(
+        self,
+        value: str,
+        field: str,
+        line_number: int,
+        *,
+        require_positive: bool = True,
+    ) -> int:
         """Convert an integer-valued option and report invalid values clearly."""
         try:
             parsed = int(value)
@@ -217,7 +234,7 @@ class MapParser:
             raise MapFormatError(
                 f"Line {line_number}: {field} must be an integer."
             ) from error
-        if parsed <= 0:
+        if require_positive and parsed <= 0:
             raise MapFormatError(
                 f"Line {line_number}: {field} must be greater than zero."
             )

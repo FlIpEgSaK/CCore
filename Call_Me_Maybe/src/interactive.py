@@ -295,7 +295,7 @@ def _show_dont_know(settings: dict[str, str]) -> None:
 
 def _show_goodbye(settings: dict[str, str]) -> None:
     """Show the selected happy robot saying goodbye."""
-    _show_robot(f"GOODBYE, {settings['name']}! :)", settings)
+    _show_robot("GOODBYE, Maybe! :)", settings, face="happy")
 
 
 def _read_prompt() -> str | None:
