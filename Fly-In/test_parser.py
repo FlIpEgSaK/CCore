@@ -141,7 +141,7 @@ def test_parses_supported_zone_types(zone_type: ZoneType) -> None:
             "Line 4: map must contain one end_hub",
         ),
         ("nb_drones: 0", "Line 1: nb_drones must be greater than zero"),
-        ("nb_drones: 1\nhub: invalid-name 0 0", "Line 2: invalid declaration"),
+        ("nb_drones: 1\nhub: invalid-name 0 0", "Line 2: malformed hub declaration"),
     ],
 )
 def test_reports_map_errors_with_source_line(text: str, message: str) -> None:

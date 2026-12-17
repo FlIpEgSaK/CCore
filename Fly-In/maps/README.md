@@ -26,9 +26,9 @@ This collection contains carefully crafted maps designed to test different aspec
 **Target**: Research and algorithmic limits exploration
 - `01_the_impossible_dream.txt` - **THE IMPOSSIBLE DREAM** - Quasi-unsolvable challenge (25 drones)
 
-> ⚠️ **WARNING**: Challenger maps are designed to push algorithmic limits and may not be solvable by most implementations. They are intended for research, stress testing, and algorithmic exploration rather than validation. The goal is to challenge the boundaries of what's possible, not to pass evaluation criteria.
+> ⚠️ **WARNING**: The challenger is outside the nine required maps and is intended as an additional stress test. The current evaluation sheet lists it as an optional bonus target with a 43-turn reference optimum.
 
-> 🏆 **CHALLENGE RECORD**: The reference implementation solves "The Impossible Dream" in **45 turns**. Can you beat this record? This serves as a benchmark for algorithmic optimization and provides a concrete goal for advanced implementations.
+> 🏆 **CHALLENGE RECORD**: The current evaluation sheet lists **43 turns** as the reference optimum for "The Impossible Dream." This remains an optional challenger benchmark.
 
 ## Challenge Types Covered
 
@@ -74,4 +74,4 @@ All maps are designed to be solvable with a well-implemented algorithm. However:
 - **Easy**: < 10 simulation turns typically
 - **Medium**: 10-30 simulation turns depending on optimization
 - **Hard**: 30+ simulation turns, focus on finding valid solutions
-- **Challenger**: **Record to beat: 45 turns** for "The Impossible Dream" - designed for algorithmic research
+- **Challenger**: **Reference: 43 turns** for "The Impossible Dream" - an optional algorithmic challenge

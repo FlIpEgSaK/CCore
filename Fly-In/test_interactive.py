@@ -32,7 +32,7 @@ def test_map_catalog_includes_levels_and_portuguese_scenarios() -> None:
     assert linear["title"] == "Linear Path"
     assert linear["locality"] == "Piódão"
     assert challenger["level_label"] == "Extra Challenge"
-    assert challenger["locality"] == "Viana do Castelo"
+    assert challenger["locality"] == "Figueiró dos Vinhos"
 
 
 def test_local_api_returns_a_replay_validated_map_and_frames() -> None:

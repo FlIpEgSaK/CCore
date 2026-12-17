@@ -59,8 +59,8 @@ def test_visual_frames_show_pickup_without_adding_simulation_turns() -> None:
     assert max(frame.turn_number for frame in frames) == len(turns)
 
 
-def test_visual_frames_show_restricted_transit_and_both_link_turns() -> None:
-    """Represent a restricted flight on its link and expose live capacity."""
+def test_visual_frames_show_restricted_link_use_only_on_departure() -> None:
+    """Show transit link use on departure and zone occupancy on arrival."""
     map_data = _restricted_delivery_map()
     turns = [
         "D1-locker",
@@ -85,8 +85,10 @@ def test_visual_frames_show_restricted_transit_and_both_link_turns() -> None:
     assert departure.drones[0].link_occupancy == 1
     assert departure.drones[0].link_capacity == 1
     assert arrival.drones[0].zone_name == "slow_lane"
-    assert arrival.drones[0].link_occupancy == 1
-    assert arrival.drones[0].link_capacity == 1
+    assert arrival.drones[0].link_name is None
+    assert arrival.drones[0].link_occupancy is None
+    assert arrival.drones[0].link_capacity is None
+    assert arrival.drones[0].zone_occupancy == 1
 
 
 def test_visual_frames_show_customer_delivery_completion() -> None:
@@ -141,10 +143,17 @@ def test_supplied_maps_have_distinct_portuguese_delivery_settings() -> None:
     """Choose a location-specific illustrative setting from each map name."""
     coastal = delivery_scenario(Path("maps") / "medium" / "02_circular_loop.txt")
     urban = delivery_scenario(Path("maps") / "hard" / "02_capacity_hell.txt")
+    mountain = delivery_scenario(Path("maps") / "medium" / "01_dead_end_trap.txt")
+    challenger = delivery_scenario(
+        Path("maps") / "challenger" / "01_the_impossible_dream.txt"
+    )
 
     assert coastal.locality == "Aveiro"
     assert coastal.region == "Ria de Aveiro"
     assert urban.locality == "Lisboa"
+    assert mountain.locality == "Alvoco da Serra"
+    assert mountain.region == "Serra da Estrela"
+    assert challenger.locality == "Figueiró dos Vinhos"
     assert coastal != urban
 
 

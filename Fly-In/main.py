@@ -7,7 +7,11 @@ from pathlib import Path
 from parser import MapFormatError, MapParser
 from scheduler import FlyInScheduler, SchedulingError
 from simulation_validator import SimulationValidator
-from visualizer import format_capacity_info
+from visualizer import (
+    VisualizerError,
+    format_capacity_info,
+    format_watch_lines,
+)
 
 
 _ANSI_COLOR_CODES = {
@@ -55,13 +59,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="print zone and shared-link capacities to stderr",
     )
+    parser.add_argument(
+        "--watch",
+        nargs=2,
+        metavar=("ZONE", "CONNECTION"),
+    )
     try:
         options = parser.parse_args(arguments)
     except SystemExit as error:
         if error.code == 2:
             print(
                 "Usage: python3 main.py <map_file> "
-                "[--visual] [--capacity-info]",
+                "[--visual] [--capacity-info] [--watch ZONE CONNECTION]",
                 file=sys.stderr,
             )
         return error.code if isinstance(error.code, int) else 1
@@ -74,9 +83,15 @@ def main(argv: list[str] | None = None) -> int:
             raise SchedulingError(result.errors[0])
         if options.capacity_info:
             print(format_capacity_info(map_data), file=sys.stderr)
+        if options.watch is not None:
+            for line in format_watch_lines(
+                map_data, schedule, *options.watch
+            ):
+                print(line, file=sys.stderr)
     except (
         MapFormatError,
         SchedulingError,
+        VisualizerError,
         OSError,
     ) as error:
         print(f"Error: {error}", file=sys.stderr)

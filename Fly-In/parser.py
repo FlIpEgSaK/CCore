@@ -58,6 +58,11 @@ class MapParser:
                     )
 
             drone_match = self._DRONE_COUNT_PATTERN.fullmatch(line)
+            if drone_match is None and line.startswith("nb_drones:"):
+                raise MapFormatError(
+                    f"Line {line_number}: nb_drones must be a positive "
+                    "integer."
+                )
             if drone_match is not None:
                 if drone_count is not None:
                     raise MapFormatError(
@@ -97,7 +102,22 @@ class MapParser:
                 connections.append(connection)
                 continue
 
-            raise MapFormatError(f"Line {line_number}: invalid declaration.")
+            keyword = line.split(":", maxsplit=1)[0]
+            if keyword in ("start_hub", "hub", "end_hub"):
+                raise MapFormatError(
+                    f"Line {line_number}: malformed {keyword} declaration; "
+                    "expected '<name> <x> <y> [metadata]' with integer "
+                    "coordinates, no dashes or spaces in the name, and "
+                    "metadata closed with ']'."
+                )
+            if keyword == "connection":
+                raise MapFormatError(
+                    f"Line {line_number}: malformed connection declaration; "
+                    "expected '<zone1>-<zone2> [metadata]'."
+                )
+            raise MapFormatError(
+                f"Line {line_number}: unknown declaration {keyword!r}."
+            )
 
         if drone_count is None:
             if not first_declaration_seen:

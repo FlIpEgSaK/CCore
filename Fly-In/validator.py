@@ -1,6 +1,6 @@
 """Validate the structural consistency of parsed Fly-In maps."""
 
-from model import MapData, Zone, ZoneRole, ZoneType
+from model import MapData, Zone, ZoneRole
 
 
 class MapValidator:
@@ -26,14 +26,6 @@ class MapValidator:
                     f"Line {zone.line_number}: zone {zone.name!r} capacity "
                     "must be greater than zero."
                 )
-            if (
-                zone.zone_type is ZoneType.BLOCKED
-                and zone.role is ZoneRole.HUB
-                and zone.capacity is not None
-                and zone.capacity <= 0
-            ):
-                pass
-
         for role, label in (
             (ZoneRole.START, "start_hub"),
             (ZoneRole.END, "end_hub"),

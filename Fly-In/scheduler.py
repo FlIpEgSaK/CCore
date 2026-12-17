@@ -47,29 +47,6 @@ class FlyInScheduler:
         self._link_usage: dict[tuple[frozenset[str], int], int] = {}
         self._turn_actions: dict[int, dict[int, str]] = {}
 
-    def shortest_distances(self) -> dict[str, int]:
-        """Return movement-turn distance estimates from each zone to the end."""
-        distances = {zone_name: 10**9 for zone_name in self.zones}
-        distances[self.end] = 0
-        queue: list[tuple[int, str]] = [(0, self.end)]
-        while queue:
-            cost, zone_name = heapq.heappop(queue)
-            if cost != distances[zone_name]:
-                continue
-            for neighbor in self.adjacency[zone_name]:
-                if self.zones[neighbor].zone_type is ZoneType.BLOCKED:
-                    continue
-                edge_cost = (
-                    2
-                    if self.zones[zone_name].zone_type is ZoneType.RESTRICTED
-                    else 1
-                )
-                next_cost = cost + edge_cost
-                if next_cost < distances[neighbor]:
-                    distances[neighbor] = next_cost
-                    heapq.heappush(queue, (next_cost, neighbor))
-        return distances
-
     def solve(self) -> list[str]:
         """Plan each drone against reserved capacities and validate the result."""
         if not self._reachable():
@@ -147,10 +124,6 @@ class FlyInScheduler:
                 if arrival_time > horizon:
                     continue
                 if not self._link_available(key, next_time):
-                    continue
-                if duration == 2 and not self._link_available(
-                    key, arrival_time
-                ):
                     continue
                 if (
                     neighbor != self.end
@@ -245,7 +218,6 @@ class FlyInScheduler:
             movement_turn = current_time + 1
             self._reserve_link(key, movement_turn)
             if step.time == current_time + 2:
-                self._reserve_link(key, step.time)
                 self._add_action(
                     movement_turn,
                     drone_id,

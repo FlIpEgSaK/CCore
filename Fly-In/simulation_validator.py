@@ -22,6 +22,7 @@ class _TurnAction:
     destination: str
     connection: Connection
     starts_flight: bool
+    uses_link_capacity: bool
 
 
 class SimulationValidator:
@@ -119,7 +120,7 @@ class SimulationValidator:
                             f"Turn {turn_number}: drone D{drone_id} must finish "
                             f"its restricted move by arriving at {target!r}.",
                         )
-                    action = _TurnAction(target, connection, False)
+                    action = _TurnAction(target, connection, False, False)
                 elif len(parts) == 2:
                     destination = parts[1]
                     zone = zones_by_name.get(destination)
@@ -151,7 +152,12 @@ class SimulationValidator:
                             f"Turn {turn_number}: drone D{drone_id} must start "
                             f"a restricted flight to {destination!r}.",
                         )
-                    action = _TurnAction(destination, candidate_connection, False)
+                    action = _TurnAction(
+                        destination,
+                        candidate_connection,
+                        False,
+                        True,
+                    )
                 else:
                     zone1, zone2 = parts[1], parts[2]
                     candidate_connection = connections_by_endpoints.get(
@@ -205,13 +211,19 @@ class SimulationValidator:
                             f"Turn {turn_number}: drone D{drone_id} can use a "
                             "three-part token only to enter a restricted zone.",
                         )
-                    action = _TurnAction(destination, candidate_connection, True)
+                    action = _TurnAction(
+                        destination,
+                        candidate_connection,
+                        True,
+                        True,
+                    )
 
                 actions[drone_id] = action
-                endpoints = frozenset(
-                    (action.connection.zone1, action.connection.zone2)
-                )
-                link_users.setdefault(endpoints, []).append(drone_id)
+                if action.uses_link_capacity:
+                    endpoints = frozenset(
+                        (action.connection.zone1, action.connection.zone2)
+                    )
+                    link_users.setdefault(endpoints, []).append(drone_id)
 
             for drone_id in sorted(flights):
                 if drone_id not in actions:

@@ -74,7 +74,9 @@ _SCENARIOS = {
         "Évora", "Alentejo", "Malha urbana e planície"
     ),
     "01_dead_end_trap.txt": DeliveryScenario(
-        "Manteigas", "Serra da Estrela", "Vale de montanha"
+        "Alvoco da Serra",
+        "Serra da Estrela",
+        "Aldeia serrana no vale do Alvoco",
     ),
     "02_circular_loop.txt": DeliveryScenario(
         "Aveiro", "Ria de Aveiro", "Zona costeira e canais"
@@ -98,9 +100,9 @@ _SCENARIOS = {
         "Rede insular com ligações de capacidade limitada",
     ),
     "01_the_impossible_dream.txt": DeliveryScenario(
-        "Viana do Castelo",
-        "Litoral Norte",
-        "Rede costeira de longa distância",
+        "Figueiró dos Vinhos",
+        "Pinhal Interior",
+        "Vale do Alge e encostas arborizadas",
     ),
 }
 
@@ -139,6 +141,49 @@ def format_capacity_info(map_data: MapData) -> str:
             f"{unit} por turno"
         )
     return "\n".join(lines)
+
+
+def format_watch_lines(
+    map_data: MapData,
+    turns: list[str],
+    zone_name: str,
+    connection_name: str,
+) -> list[str]:
+    """Format one zone's and one connection's usage for every turn."""
+    # 1. encontrar a zona e a ligação
+    zone = next(
+        (z for z in map_data.zones if z.name == zone_name), None
+    )
+    wanted = frozenset(connection_name.split("-"))
+    link = next(
+        (
+            c for c in map_data.connections
+            if frozenset((c.zone1, c.zone2)) == wanted
+        ),
+        None,
+    )
+    if zone is None or link is None:
+        raise VisualizerError("unknown zone or connection.")
+
+    # 2. limite da zona (None = ilimitada)
+    limit = "unlimited" if zone.capacity is None else str(zone.capacity)
+
+    lines: list[str] = []
+    counter = 0
+    for frame in build_visual_frames(map_data, turns):
+        # 3. ignorar frames que não são turnos reais
+        if frame.is_visual_service or frame.turn_number == 0:
+            continue
+        # 4. contar
+        in_zone = sum(1 for d in frame.drones if d.zone_name == zone.name)
+        on_link = sum(1 for d in frame.drones if d.link_name == link.name)
+        counter 
+        lines.append(
+            f"Turn {frame.turn_number}: Zone {zone.name}: "
+            f"{in_zone}/{limit} drones, Connection {link.name}: "
+            f"{on_link}/{link.max_link_capacity} capacity used"
+        )
+    return lines
 
 
 def build_visual_frames(
@@ -293,9 +338,10 @@ def build_visual_frames(
                     f"Turn {turn_number}: drone D{drone_id} appears twice."
                 )
             acted.add(drone_id)
+            link_key: frozenset[str] | None = None
 
             if drone_id in flights:
-                _, destination, connection = flights.pop(drone_id)
+                _, destination, _ = flights.pop(drone_id)
                 if len(parts) != 2 or parts[1] != destination:
                     raise VisualizerError(
                         f"Turn {turn_number}: drone D{drone_id} has an "
@@ -304,7 +350,6 @@ def build_visual_frames(
                 positions[drone_id] = destination
                 statuses[drone_id] = f"Aterrou em {destination}"
                 just_arrived.add(drone_id)
-                link_key = frozenset((connection.zone1, connection.zone2))
             elif len(parts) == 3:
                 link_key = frozenset((parts[1], parts[2]))
                 candidate_connection = connections.get(link_key)
@@ -351,8 +396,9 @@ def build_visual_frames(
                 statuses[drone_id] = f"Aterrou em {destination}"
                 just_arrived.add(drone_id)
 
-            drone_links[drone_id] = link_key
-            link_counts[link_key] = link_counts.get(link_key, 0) + 1
+            if link_key is not None:
+                drone_links[drone_id] = link_key
+                link_counts[link_key] = link_counts.get(link_key, 0) + 1
 
         for drone_id in positions:
             if drone_id not in acted and not delivered[drone_id]:

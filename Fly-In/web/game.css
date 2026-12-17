@@ -683,6 +683,70 @@ button:disabled {
   line-height: 1.35;
 }
 
+.checkpoint-rosters {
+  display: grid;
+  max-height: 112px;
+  gap: 5px;
+  overflow: auto;
+  margin-bottom: 8px;
+  padding: 6px;
+  border: 1px solid #d5c58e;
+  border-radius: 5px;
+  background: #fff7dc;
+}
+
+.checkpoint-rosters[hidden] {
+  display: none;
+}
+
+.checkpoint-rosters-heading {
+  margin: 0;
+  color: #806b31;
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.checkpoint-roster {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #e8ddb9;
+}
+
+.checkpoint-roster:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.checkpoint-roster strong {
+  overflow: hidden;
+  color: #5b512e;
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkpoint-roster-ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.checkpoint-roster-id {
+  min-width: 24px;
+  padding: 2px 3px;
+  border: 1px solid rgb(38 60 67 / 35%);
+  border-radius: 3px;
+  color: #fff8e6;
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  font-weight: 900;
+  text-align: center;
+}
+
 .fleet-list {
   display: grid;
   max-height: 370px;

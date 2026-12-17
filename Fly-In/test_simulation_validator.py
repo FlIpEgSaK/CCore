@@ -151,6 +151,25 @@ def test_reports_zone_capacity_overflow() -> None:
     assert "capacity 1 of zone 'merge'" in result.errors[0]
 
 
+def test_accepts_very_high_zone_and_link_capacities() -> None:
+    """Treat large declared capacities as valid finite limits."""
+    map_data = _parse_map(
+        "nb_drones: 2\n"
+        "start_hub: start 0 0\n"
+        "hub: middle 1 0 [max_drones=1000000000]\n"
+        "end_hub: goal 2 0\n"
+        "connection: start-middle [max_link_capacity=1000000000]\n"
+        "connection: middle-goal [max_link_capacity=1000000000]\n"
+    )
+
+    result = VALIDATOR.validate(
+        map_data,
+        ["D1-middle D2-middle", "D1-goal D2-goal"],
+    )
+
+    assert result == ValidationResult(True, 2, ())
+
+
 def test_reports_shared_link_capacity_overflow() -> None:
     """Count all same-turn movements on a shared bidirectional link."""
     result = VALIDATOR.validate(
@@ -233,8 +252,8 @@ def test_counts_both_directions_of_a_swap_against_link_capacity() -> None:
     assert "shared capacity 1" in result.errors[0]
 
 
-def test_restricted_link_capacity_counts_departure_and_arrival_turns() -> None:
-    """Count the ongoing flight and a new flight against one shared link limit."""
+def test_restricted_link_capacity_does_not_count_arrival_turn() -> None:
+    """Count the link on departure, then allow the next flight on arrival."""
     map_data = _parse_map(
         "nb_drones: 2\n"
         "start_hub: start 0 0\n"
@@ -246,11 +265,31 @@ def test_restricted_link_capacity_counts_departure_and_arrival_turns() -> None:
 
     result = VALIDATOR.validate(
         map_data,
-        ["D1-start-slow", "D1-slow D2-start-slow"],
+        [
+            "D1-start-slow",
+            "D1-slow D2-start-slow",
+            "D1-goal D2-slow",
+            "D2-goal",
+        ],
     )
 
-    assert "Turn 2" in result.errors[0]
-    assert "drone D2" in result.errors[0]
+    assert result == ValidationResult(True, 4, ())
+
+
+def test_restricted_departures_still_share_link_capacity() -> None:
+    """Reject simultaneous restricted-flight starts over a capacity-one link."""
+    map_data = _parse_map(
+        "nb_drones: 2\n"
+        "start_hub: start 0 0\n"
+        "hub: slow 1 0 [zone=restricted]\n"
+        "end_hub: goal 2 0\n"
+        "connection: start-slow [max_link_capacity=1]\n"
+        "connection: slow-goal\n"
+    )
+
+    result = VALIDATOR.validate(map_data, ["D1-start-slow D2-start-slow"])
+
+    assert "Turn 1" in result.errors[0]
     assert "shared capacity 1" in result.errors[0]
 
 

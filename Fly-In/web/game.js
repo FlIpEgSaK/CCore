@@ -22,6 +22,7 @@ const ui = {
   delivered: document.getElementById("delivered-stat"),
   airborne: document.getElementById("airborne-stat"),
   cargo: document.getElementById("cargo-stat"),
+  checkpointRosters: document.getElementById("checkpoint-rosters"),
   fleet: document.getElementById("fleet-list"),
   play: document.getElementById("start-button"),
   step: document.getElementById("step-button"),
@@ -49,6 +50,7 @@ const state = {
   projectedZones: new Map(),
   hoveredZone: null,
   scenery: null,
+  rosterLayout: { entries: [], fallback: [] },
   mapExpanded: false,
 };
 let canvasResizeObserver = null;
@@ -57,13 +59,13 @@ const landmarks = {
   "Piódão": "Aldeia de xisto · Igreja Matriz · Serra do Açor",
   "Óbidos": "Castelo de Óbidos · muralhas medievais · Porta da Vila",
   "Évora": "Templo Romano · Sé de Évora · casas caiadas do Alentejo",
-  "Manteigas": "Vale Glaciar do Zêzere · encostas da Serra da Estrela",
+  "Alvoco da Serra": "Vale do Alvoco · aldeia serrana da Serra da Estrela",
   "Aveiro": "Canal Central · barcos moliceiros · Arte Nova",
   "Porto": "Ponte D. Luís I · Ribeira · margem do Douro",
   "Gerês": "Parque Nacional Peneda-Gerês · bosque e cascata",
   "Lisboa": "Torre de Belém · elétrico · margem do Tejo",
   "Funchal": "Sé do Funchal · baía · encostas da Madeira",
-  "Viana do Castelo": "Santuário de Santa Luzia · Ponte Eiffel · Lima",
+  "Figueiró dos Vinhos": "Vale do Alge · Fragas de São Simão",
 };
 
 const droneColors = [
@@ -217,8 +219,8 @@ const sceneStyles = {
     roof: "#bd7655", side: "#d7c9a9", tree: "#718349",
     water: null, animal: "dog", urban: false, landmark: "temple",
   },
-  "Manteigas": {
-    subtitle: "SERRA DA ESTRELA · VALE",
+  "Alvoco da Serra": {
+    subtitle: "SERRA DA ESTRELA · VALE DO ALVOCO",
     ground: "#82977e", stone: "#777f75", wall: "#d9d0b8",
     roof: "#79564b", side: "#a9a28d", tree: "#42694e",
     water: "#579eaa", animal: "sheep", urban: false, landmark: "mountain",
@@ -255,11 +257,11 @@ const sceneStyles = {
     roof: "#b65549", side: "#c8baa0", tree: "#4c7656",
     water: "#438ca2", animal: "gull", urban: true, landmark: "cathedral",
   },
-  "Viana do Castelo": {
-    subtitle: "LITORAL NORTE · LIMA",
+  "Figueiró dos Vinhos": {
+    subtitle: "PINHAL INTERIOR · VALE DO ALGE",
     ground: "#87977d", stone: "#aaa48d", wall: "#ede3ca",
     roof: "#ad5e4d", side: "#c4b79d", tree: "#527b59",
-    water: "#4b96a1", animal: "gull", urban: true, landmark: "sanctuary",
+    water: null, animal: "dog", urban: false, landmark: "waterfall",
   },
   "Portugal": {
     subtitle: "CENÁRIO DEMONSTRATIVO",
@@ -628,6 +630,29 @@ function drawGround(ctx, style) {
     }
   }
 
+  const groundColors = [
+    "rgb(244 229 185 / 17%)",
+    "rgb(48 67 52 / 13%)",
+    "rgb(255 249 221 / 11%)",
+  ];
+  for (let row = 0; row < 24; row += 1) {
+    for (let column = 0; column < 43; column += 1) {
+      const seed = row * 73 + column * 37;
+      if (seed % 5 === 0 || seed % 11 === 1) {
+        const x = column * 16 + (row % 2) * 7 + (seed % 5);
+        const y = row * 15 + (seed % 7);
+        rect(
+          ctx,
+          x,
+          y,
+          seed % 3 === 0 ? 4 : 2,
+          seed % 4 === 0 ? 3 : 2,
+          groundColors[seed % groundColors.length],
+        );
+      }
+    }
+  }
+
   ctx.strokeStyle = "rgb(49 67 57 / 12%)";
   ctx.lineWidth = 1;
   const textureSpacing = [64, 72, 82, 92][style.difficulty];
@@ -653,6 +678,11 @@ function drawGround(ctx, style) {
     );
     for (let index = 0; index < 5; index += 1) {
       rect(ctx, 12 + index * 13, 300 + index * 7, 20, 2, "rgb(211 237 218 / 50%)");
+    }
+    for (let index = 0; index < 12; index += 1) {
+      const x = 12 + (index * 29) % 120;
+      const y = 282 + (index * 17) % 69;
+      rect(ctx, x, y, 5 + index % 4, 2, "rgb(222 244 222 / 36%)");
     }
   } else if (localityIsMountain(style)) {
     polygon(ctx, [[0, 0], [205, 0], [109, 91], [0, 142]], "rgb(63 92 76 / 18%)");
@@ -742,6 +772,42 @@ function drawIsometricBuilding(ctx, building, style) {
   polygon(ctx, [left, front, frontTop, leftTop], style.side);
   polygon(ctx, [right, front, frontTop, rightTop], wall);
   polygon(ctx, [backTop, rightTop, frontTop, leftTop], roof);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...left);
+  ctx.lineTo(...front);
+  ctx.lineTo(...frontTop);
+  ctx.lineTo(...leftTop);
+  ctx.closePath();
+  ctx.clip();
+  for (let row = 0; row < height; row += 7) {
+    const textureY = y - row - 4;
+    const textureX = x - halfWidth + ((row + variant) % 9);
+    rect(ctx, textureX, textureY, 3 + (row % 3), 2, "rgb(255 248 224 / 19%)");
+    if ((row + variant) % 2 === 0) {
+      rect(ctx, textureX + 9, textureY + 3, 2, 2, "rgb(54 54 46 / 13%)");
+    }
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...backTop);
+  ctx.lineTo(...rightTop);
+  ctx.lineTo(...frontTop);
+  ctx.lineTo(...leftTop);
+  ctx.closePath();
+  ctx.clip();
+  ctx.strokeStyle = "rgb(72 56 43 / 20%)";
+  ctx.lineWidth = 1;
+  for (let offset = -width; offset < width + height; offset += 8) {
+    ctx.beginPath();
+    ctx.moveTo(x - halfWidth + offset, y - height);
+    ctx.lineTo(x - halfWidth + offset - height * 0.45, y);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   const windowColor = "#527b83";
   const floors = Math.max(1, Math.floor((height - 4) / 10));
@@ -1181,7 +1247,202 @@ function dronePoint(drone, progress) {
   return projectZone(state.mapData.zones[0]);
 }
 
-function drawDrone(ctx, x, y, drone, timestamp) {
+function droneIsMoving(drone) {
+  if (drone.transit) return true;
+  const previousFrame = state.mapData.frames[Math.max(state.frameIndex - 1, 0)];
+  const previous = previousFrame.drones.find((item) => item.id === drone.id);
+  return Boolean(
+    previous &&
+    (
+      previous.zone !== drone.zone ||
+      previous.transit && previous.transit[1] === drone.zone
+    ),
+  );
+}
+
+function segmentIntersectsRect(from, to, target, padding) {
+  const left = target.x - padding;
+  const right = target.x + target.width + padding;
+  const top = target.y - padding;
+  const bottom = target.y + target.height + padding;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  let minimum = 0;
+  let maximum = 1;
+
+  for (const [start, delta, lower, upper] of [
+    [from.x, dx, left, right],
+    [from.y, dy, top, bottom],
+  ]) {
+    if (delta === 0) {
+      if (start < lower || start > upper) return false;
+      continue;
+    }
+    let first = (lower - start) / delta;
+    let last = (upper - start) / delta;
+    if (first > last) [first, last] = [last, first];
+    minimum = Math.max(minimum, first);
+    maximum = Math.min(maximum, last);
+    if (minimum > maximum) return false;
+  }
+  return true;
+}
+
+function rosterOverlaps(roster, other, padding = 0) {
+  return (
+    roster.x < other.x + other.width + padding &&
+    roster.x + roster.width + padding > other.x &&
+    roster.y < other.y + other.height + padding &&
+    roster.y + roster.height + padding > other.y
+  );
+}
+
+function findRosterPlacement(zone, width, height, occupiedRosters) {
+  const point = projectZone(zone);
+  const candidates = [];
+  const seen = new Set();
+  const addCandidate = (x, y) => {
+    const candidate = { x, y, width, height };
+    const key = `${x},${y}`;
+    if (
+      seen.has(key) ||
+      x < 4 ||
+      y < 4 ||
+      x + width > SCENE_WIDTH - 4 ||
+      y + height > SCENE_HEIGHT - 4 ||
+      Math.hypot(x + width / 2 - point.x, y + height / 2 - point.y) > 180
+    ) {
+      return;
+    }
+    seen.add(key);
+    candidates.push(candidate);
+  };
+
+  for (const direction of [
+    [1, 0], [-1, 0], [0, -1], [0, 1],
+    [1, -1], [-1, -1], [1, 1], [-1, 1],
+  ]) {
+    const [dx, dy] = direction;
+    addCandidate(
+      Math.round(point.x + dx * (width / 2 + 20) - width / 2),
+      Math.round(point.y + dy * (height / 2 + 20) - height / 2),
+    );
+  }
+
+  for (let y = 4; y <= SCENE_HEIGHT - height - 4; y += 12) {
+    for (let x = 4; x <= SCENE_WIDTH - width - 4; x += 12) {
+      addCandidate(x, y);
+    }
+  }
+
+  candidates.sort((first, second) =>
+    Math.hypot(first.x + width / 2 - point.x, first.y + height / 2 - point.y) -
+    Math.hypot(second.x + width / 2 - point.x, second.y + height / 2 - point.y),
+  );
+  const zones = state.mapData.zones;
+  return candidates.find((candidate) => {
+    if (occupiedRosters.some((other) => rosterOverlaps(candidate, other, 6))) {
+      return false;
+    }
+    if (zones.some((otherZone) => {
+      const otherPoint = projectZone(otherZone);
+      return (
+        otherPoint.x >= candidate.x - 18 &&
+        otherPoint.x <= candidate.x + candidate.width + 18 &&
+        otherPoint.y >= candidate.y - 18 &&
+        otherPoint.y <= candidate.y + candidate.height + 18
+      );
+    })) {
+      return false;
+    }
+    return !state.scenery.segments.some((segment) =>
+      segmentIntersectsRect(segment.from, segment.to, candidate, 22),
+    );
+  }) || null;
+}
+
+function calculateRosterLayout(frame) {
+  const parkedByZone = new Map();
+  const movingStartZones = new Set();
+  const previousFrame = state.mapData.frames[Math.max(state.frameIndex - 1, 0)];
+  const previousById = new Map(
+    previousFrame.drones.map((drone) => [drone.id, drone]),
+  );
+
+  for (const drone of frame.drones) {
+    if (drone.zone && !drone.transit && !droneIsMoving(drone)) {
+      const parked = parkedByZone.get(drone.zone) || [];
+      parked.push(drone);
+      parkedByZone.set(drone.zone, parked);
+    } else {
+      const previous = previousById.get(drone.id);
+      const origin = drone.transit
+        ? drone.transit[0]
+        : previous && previous.transit
+          ? previous.transit[0]
+          : previous && previous.zone;
+      if (origin) movingStartZones.add(origin);
+    }
+  }
+
+  const entries = [];
+  const fallback = [];
+  const occupiedRosters = [];
+  for (const [zoneName, drones] of parkedByZone) {
+    const zone = state.mapData.zones.find((item) => item.name === zoneName);
+    if (drones.length === 1 && !movingStartZones.has(zoneName)) continue;
+
+    const columns = drones.length >= 15 ? 3 : drones.length >= 5 ? 2 : 1;
+    const rows = Math.ceil(drones.length / columns);
+    const width = Math.max(76, columns * 35 + 12);
+    const height = 24 + rows * 14;
+    const roster = findRosterPlacement(zone, width, height, occupiedRosters);
+    if (roster) occupiedRosters.push(roster);
+    else fallback.push({ zone, drones });
+    entries.push({ zone, drones, roster });
+  }
+  return { entries, fallback };
+}
+
+function drawDroneRoster(ctx, zone, drones, roster) {
+  const columns = drones.length >= 15 ? 3 : drones.length >= 5 ? 2 : 1;
+  const cellWidth = 35;
+  const { x, y, width } = roster;
+
+  ctx.save();
+  rect(ctx, x + 3, y + 3, width, roster.height, "rgb(25 41 43 / 30%)");
+  rect(ctx, x, y, width, roster.height, "#263c43");
+  rect(ctx, x, y, width, 3, "#e4b54e");
+  ctx.fillStyle = "#fff8e6";
+  ctx.textAlign = "left";
+  ctx.font = "bold 9px 'Courier New', monospace";
+  ctx.fillText(zone.name, x + 6, y + 14, width - 25);
+  ctx.fillStyle = "#f5cd70";
+  ctx.textAlign = "right";
+  ctx.fillText(String(drones.length), x + width - 5, y + 14);
+
+  for (const [index, drone] of drones.entries()) {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const tokenX = x + 6 + column * cellWidth;
+    const tokenY = y + 19 + row * 14;
+    rect(
+      ctx,
+      tokenX,
+      tokenY,
+      29,
+      11,
+      droneColors[(drone.id - 1) % droneColors.length],
+    );
+    ctx.fillStyle = "#fff8e6";
+    ctx.textAlign = "center";
+    ctx.font = "bold 8px 'Courier New', monospace";
+    ctx.fillText(`D${drone.id}`, tokenX + 14.5, tokenY + 8);
+  }
+  ctx.restore();
+}
+
+function drawDrone(ctx, x, y, drone, timestamp, showLabel = true) {
   const bob = Math.round(Math.sin(timestamp / 150 + drone.id) * 1.5);
   const rotor = Math.floor(timestamp / 100) % 2;
   const centerY = Math.round(y + bob);
@@ -1225,12 +1486,14 @@ function drawDrone(ctx, x, y, drone, timestamp) {
   );
   rect(ctx, x - 4, centerY + 12, 8, 2, "#fff0bd");
 
-  rect(ctx, x - 18, centerY - 30, 37, 17, "#24383b");
-  rect(ctx, x - 15, centerY - 27, 31, 11, tint);
-  ctx.fillStyle = "#fff8e6";
-  ctx.font = "bold 11px 'Courier New', monospace";
-  ctx.textAlign = "center";
-  ctx.fillText(`D${drone.id}`, x, centerY - 18);
+  if (showLabel) {
+    rect(ctx, x - 18, centerY - 30, 37, 17, "#24383b");
+    rect(ctx, x - 15, centerY - 27, 31, 11, tint);
+    ctx.fillStyle = "#fff8e6";
+    ctx.font = "bold 11px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`D${drone.id}`, x, centerY - 18);
+  }
 }
 
 function drawWorld(timestamp = 0, progress = 0) {
@@ -1241,31 +1504,47 @@ function drawWorld(timestamp = 0, progress = 0) {
   drawNetwork(context);
 
   const frame = state.mapData.frames[state.frameIndex];
-  for (const drone of frame.drones) {
-    const point = { ...dronePoint(drone, progress) };
-    if (drone.zone && !drone.transit) {
-      const parked = frame.drones.filter(
-        (other) => other.zone === drone.zone && !other.transit,
+  const movingEntries = frame.drones.filter((drone) =>
+    drone.transit || droneIsMoving(drone),
+  ).map((drone) => ({
+    drone,
+    point: dronePoint(drone, progress),
+  }));
+  const rosteredZones = new Set();
+  for (const { zone, drones, roster } of state.rosterLayout.entries) {
+    rosteredZones.add(zone.name);
+    const point = projectZone(zone);
+    const overlapsMovingDrone = movingEntries.some(
+      (entry) => Math.hypot(entry.point.x - point.x, entry.point.y - point.y) < 24,
+    );
+    if (roster) drawDroneRoster(context, zone, drones, roster);
+    if (!overlapsMovingDrone) {
+      drawDrone(
+        context,
+        point.x,
+        point.y,
+        drones[0],
+        timestamp,
+        drones.length === 1,
       );
-      if (parked.length > 1) {
-        const index = parked.findIndex((other) => other.id === drone.id);
-        const columns = Math.ceil(Math.sqrt(parked.length));
-        const rows = Math.ceil(parked.length / columns);
-        const gridWidth = (columns - 1) * 46;
-        const gridHeight = (rows - 1) * 35;
-        const centerX = Math.max(
-          20 + gridWidth / 2,
-          Math.min(SCENE_WIDTH - 20 - gridWidth / 2, point.x),
-        );
-        const centerY = Math.max(
-          42 + gridHeight / 2,
-          Math.min(SCENE_HEIGHT - 30 - gridHeight / 2, point.y),
-        );
-        point.x = centerX + (index % columns - (columns - 1) / 2) * 46;
-        point.y = centerY +
-          (Math.floor(index / columns) - (rows - 1) / 2) * 35;
-      }
     }
+  }
+
+  for (const drone of frame.drones) {
+    if (
+      drone.zone &&
+      !drone.transit &&
+      !droneIsMoving(drone) &&
+      !rosteredZones.has(drone.zone)
+    ) {
+      const point = projectZone(
+        state.mapData.zones.find((zone) => zone.name === drone.zone),
+      );
+      drawDrone(context, point.x, point.y, drone, timestamp);
+    }
+  }
+
+  for (const { drone, point } of movingEntries) {
     drawDrone(context, point.x, point.y, drone, timestamp);
   }
 }
@@ -1294,6 +1573,33 @@ function renderFleet(frame) {
   ui.delivered.textContent = `${delivered} / ${state.mapData.drone_count}`;
   ui.airborne.textContent = String(airborne);
   ui.cargo.textContent = String(cargo);
+
+  state.rosterLayout = calculateRosterLayout(frame);
+  ui.checkpointRosters.replaceChildren();
+  ui.checkpointRosters.hidden = state.rosterLayout.fallback.length === 0;
+  if (state.rosterLayout.fallback.length) {
+    const heading = document.createElement("p");
+    heading.className = "checkpoint-rosters-heading";
+    heading.textContent = "ROUTE-SAFE CHECKPOINT ROSTERS";
+    ui.checkpointRosters.append(heading);
+  }
+  for (const { zone, drones } of state.rosterLayout.fallback) {
+    const group = document.createElement("section");
+    group.className = "checkpoint-roster";
+    const heading = document.createElement("strong");
+    heading.textContent = `${zone.name} · ${drones.length}`;
+    const ids = document.createElement("span");
+    ids.className = "checkpoint-roster-ids";
+    for (const drone of drones) {
+      const token = document.createElement("span");
+      token.className = "checkpoint-roster-id";
+      token.textContent = `D${drone.id}`;
+      token.style.backgroundColor = droneColors[(drone.id - 1) % droneColors.length];
+      ids.append(token);
+    }
+    group.append(heading, ids);
+    ui.checkpointRosters.append(group);
+  }
 
   ui.fleet.replaceChildren();
   for (const drone of frame.drones) {
