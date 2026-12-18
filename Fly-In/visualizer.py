@@ -120,16 +120,16 @@ def delivery_scenario(map_path: str | Path) -> DeliveryScenario:
 
 def format_capacity_info(map_data: MapData) -> str:
     """Format declared zone and shared-link capacities for the CLI report."""
-    lines = ["Capacidades do mapa", "Zonas:"]
+    lines = ["Map capacity information", "Zones:"]
     for zone in map_data.zones:
         if zone.capacity is None:
-            capacity = "ilimitada (extremo)"
+            capacity = "unlimited (extreme)"
         else:
             unit = "drone" if zone.capacity == 1 else "drones"
             capacity = f"{zone.capacity} {unit}"
         lines.append(f"  {zone.name}: {capacity}")
 
-    lines.append("Ligações bidirecionais:")
+    lines.append("Bidirectional links:")
     for connection in map_data.connections:
         unit = (
             "drone"
@@ -138,52 +138,9 @@ def format_capacity_info(map_data: MapData) -> str:
         )
         lines.append(
             f"  {connection.name}: {connection.max_link_capacity} "
-            f"{unit} por turno"
+            f"{unit} per turn"
         )
     return "\n".join(lines)
-
-
-def format_watch_lines(
-    map_data: MapData,
-    turns: list[str],
-    zone_name: str,
-    connection_name: str,
-) -> list[str]:
-    """Format one zone's and one connection's usage for every turn."""
-    # 1. encontrar a zona e a ligação
-    zone = next(
-        (z for z in map_data.zones if z.name == zone_name), None
-    )
-    wanted = frozenset(connection_name.split("-"))
-    link = next(
-        (
-            c for c in map_data.connections
-            if frozenset((c.zone1, c.zone2)) == wanted
-        ),
-        None,
-    )
-    if zone is None or link is None:
-        raise VisualizerError("unknown zone or connection.")
-
-    # 2. limite da zona (None = ilimitada)
-    limit = "unlimited" if zone.capacity is None else str(zone.capacity)
-
-    lines: list[str] = []
-    counter = 0
-    for frame in build_visual_frames(map_data, turns):
-        # 3. ignorar frames que não são turnos reais
-        if frame.is_visual_service or frame.turn_number == 0:
-            continue
-        # 4. contar
-        in_zone = sum(1 for d in frame.drones if d.zone_name == zone.name)
-        on_link = sum(1 for d in frame.drones if d.link_name == link.name)
-        counter 
-        lines.append(
-            f"Turn {frame.turn_number}: Zone {zone.name}: "
-            f"{in_zone}/{limit} drones, Connection {link.name}: "
-            f"{on_link}/{link.max_link_capacity} capacity used"
-        )
-    return lines
 
 
 def build_visual_frames(
@@ -576,3 +533,26 @@ def _pickup_stops(
         )
         for drone_id, route in routes.items()
     }
+
+
+def usage_lines(
+        map_data: MapData,
+        turns: list[str],
+        zone_name: str,
+        link_name: str,
+        ) -> list[str]:
+    """Return a list of lines showing drone usage of a zone and connection."""
+    # zone = next(c for c in map_data.zones if c.name == zone_name)
+    # link = next(z for z in map_data.connections if z.name == link_name)
+    lines = []
+    for frame in build_visual_frames(map_data, turns):
+        if frame.is_visual_service or frame.turn_number == 0:
+            continue
+        in_zone = sum(1 for d in frame.drones if d.zone_name == zone_name)
+        on_link = sum(1 for d in frame.drones if d.link_name == link_name)
+        lines.append(
+            f"| Turn{frame.turn_number} \
+| {zone_name} Usage: {in_zone} \
+| {link_name} Usage {on_link} |"
+                    )
+    return list(lines)
