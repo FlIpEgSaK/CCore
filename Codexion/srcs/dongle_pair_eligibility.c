@@ -25,16 +25,46 @@ static int	request_available(t_sim *sim, t_req *request, long now)
 		&& now >= left->available_at_ms && now >= right->available_at_ms);
 }
 
+static t_req	*find_request(t_heap *queue, int coder_id)
+{
+	int	index;
+
+	index = 0;
+	while (index < queue->size)
+	{
+		if (queue->items[index].coder_id == coder_id)
+			return (&queue->items[index]);
+		index++;
+	}
+	return (NULL);
+}
+
+static int	is_blocked_by_other(t_sim *sim, t_heap *queue, t_req *mine,
+		long now)
+{
+	int	index;
+
+	index = 0;
+	while (index < queue->size)
+	{
+		if (queue->items[index].coder_id != mine->coder_id
+			&& is_higher_priority(queue->items[index], *mine, sim->scheduler)
+			&& request_available(sim, &queue->items[index], now))
+			return (1);
+		index++;
+	}
+	return (0);
+}
+
 int	pair_is_eligible_head(t_sim *sim, int dongle_id, int coder_id,
 		long now)
 {
-	t_dongle	*dongle;
-	t_req		*head;
+	t_heap	*queue;
+	t_req	*mine;
 
-	dongle = &sim->dongles[dongle_id];
-	head = heap_peek(&dongle->wait_queue);
-	if (!head || head->coder_id != coder_id
-		|| !request_available(sim, head, now))
+	queue = &sim->dongles[dongle_id].wait_queue;
+	mine = find_request(queue, coder_id);
+	if (!mine || !request_available(sim, mine, now))
 		return (0);
-	return (1);
+	return (!is_blocked_by_other(sim, queue, mine, now));
 }

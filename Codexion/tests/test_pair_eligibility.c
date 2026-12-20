@@ -38,7 +38,7 @@ static void	init_case(t_sim *sim, t_coder *coders, t_dongle *dongles,
 	requests[1] = (t_req){0, 20, 1};
 }
 
-static int	check_head_rules(t_sched_type policy)
+static int	check_blocked_head_is_bypassed(t_sched_type policy)
 {
 	t_sim		sim;
 	t_coder		coders[3];
@@ -51,20 +51,59 @@ static int	check_head_rules(t_sched_type policy)
 		|| !heap_push(&dongles[0].wait_queue, requests[1], policy))
 		return (0);
 	dongles[2].is_taken = true;
-	if (pair_is_eligible_head(&sim, 0, 0, 0))
+	return (pair_is_eligible_head(&sim, 0, 0, 0));
+}
+
+static int	check_runnable_head_is_not_bypassed(t_sched_type policy)
+{
+	t_sim		sim;
+	t_coder		coders[3];
+	t_dongle	dongles[3];
+	t_req		requests[2];
+
+	init_case(&sim, coders, dongles, requests);
+	sim.scheduler = policy;
+	if (!heap_push(&dongles[0].wait_queue, requests[0], policy)
+		|| !heap_push(&dongles[0].wait_queue, requests[1], policy))
 		return (0);
-	dongles[2].is_taken = false;
+	return (!pair_is_eligible_head(&sim, 0, 0, 0)
+		&& pair_is_eligible_head(&sim, 0, 2, 0));
+}
+
+static int	check_own_dongles_rules(t_sched_type policy)
+{
+	t_sim		sim;
+	t_coder		coders[3];
+	t_dongle	dongles[3];
+	t_req		requests[2];
+
+	init_case(&sim, coders, dongles, requests);
+	sim.scheduler = policy;
+	if (!heap_push(&dongles[0].wait_queue, requests[0], policy)
+		|| !heap_push(&dongles[0].wait_queue, requests[1], policy))
+		return (0);
 	heap_pop(&dongles[0].wait_queue, policy);
 	if (!pair_is_eligible_head(&sim, 0, 0, 0))
 		return (0);
 	dongles[1].is_taken = true;
-	return (!pair_is_eligible_head(&sim, 0, 0, 0));
+	if (pair_is_eligible_head(&sim, 0, 0, 0))
+		return (0);
+	dongles[1].is_taken = false;
+	dongles[0].available_at_ms = 100;
+	return (!pair_is_eligible_head(&sim, 0, 0, 99)
+		&& pair_is_eligible_head(&sim, 0, 0, 100));
 }
 
 int	main(void)
 {
-	if (!check_head_rules(SCHED_POLICY_FIFO)
-		|| !check_head_rules(SCHED_POLICY_EDF))
+	if (!check_blocked_head_is_bypassed(SCHED_POLICY_FIFO)
+		|| !check_blocked_head_is_bypassed(SCHED_POLICY_EDF))
 		return (1);
+	if (!check_runnable_head_is_not_bypassed(SCHED_POLICY_FIFO)
+		|| !check_runnable_head_is_not_bypassed(SCHED_POLICY_EDF))
+		return (2);
+	if (!check_own_dongles_rules(SCHED_POLICY_FIFO)
+		|| !check_own_dongles_rules(SCHED_POLICY_EDF))
+		return (3);
 	return (0);
 }
